@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.7.0 — 2026-11-30
+
+- Feasibility is judged against the real limits, read rather than remembered: Palomar's pinned `verification-profile.json` for time and memory, and this repository's own CI job limit, which the owner can raise. Three outcomes: fits; fits Palomar but needs the owner's yes to raise the CI limit; or the Gate 1 fallback.
+- Gate 1's computation check becomes a foundations check: computation, results cited from other work, and theory Mathlib lacks. A cited result Mathlib lacks may be a hypothesis only with the owner's agreement and a theorem advertised as conditional. A narrower fallback must itself meet Palomar's suitability tests; otherwise the only fallback is to release the claim.
+- Template updates follow the latest `vX.Y.Z` tag, never the tip of `main`, and any change to the submission and release guardrails, Stages 5–6 or the update rule itself is shown to the owner before it is applied.
+- `AGENTS.md` is shorter: the update steps and the computational-proof checklist (now stated for any paper) moved to `docs/PROTOCOL.md`, which is read on demand.
+
+## 0.6.0 — 2026-11-30
+
+- Template updates without the owner asking: at the start of every stage, the agent finds the template its repository was created from (GitHub records it), compares `.template-version`, and if the template is newer refreshes only the guidance files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/PROTOCOL.md`, role briefs, rules, skill, changelog), commits that on its own, and says in one line what changed. Scripts, workflows, settings, Lean files, metadata and vendored files are never touched; locally edited guidance is shown to the owner instead of overwritten.
+- Model tiers for any harness: strongest for the Orchestrator, the Statement Auditor and hard lemmas (work no machine checks, or that blocks progress); standard for routine lemmas, the Mathlib Scout and the Computational Skeptic (work the kernel or a script checks). Each role brief states its tier, each lemma's tier is recorded on `.swarm/BOARD.md`, and a `DEAD END` is retried once on the strongest model. Parallel provers only at Tier 2, since each agent multiplies usage.
+
+## 0.5.0 — 2026-11-30
+
+- Cross-family Statement Audit hand-off: the drafting agent writes a ready-to-paste auditor prompt to `.swarm/audit-prompt.md` (repository path, role file, every file and `.tex` path, output format), names which agents count as a different model family, and asks the owner to paste the auditor's reply back. Without another family, a fresh-context subagent runs the audit and it is recorded as same-family. The auditor role states it never writes when started from a pasted prompt.
+
+## 0.4.0 — 2026-11-30
+
+- The Stage 2 feasibility test now times a NanoDa replay of the heaviest slice as well as Lean's kernel, and compares the estimate with CI's 60-minute build-and-verify limit. It continues on its own when the estimate uses at most half the limit, and stops for the owner only when it fails or is borderline.
+- New invariant for computational proofs: statements in Mathlib's terms with encodings only in proofs, proved-sound pruning, data derived in Lean, sound certificate checkers with a tamper test committed as a theorem, and generators committed to `tools/` with a regeneration command. The statement auditor checks the statement-side rules.
+
+## 0.3.0 — 2026-11-30
+
+- Stage 1 adds a computation check: list proof steps that rest on computation, judge whether the kernel can check them without `native_decide` or `bv_decide`, and plan a time-boxed feasibility test where doubtful (run first in Stage 2).
+- Human Gate 1 asks for one recommendation the owner can accept with a yes, including the fallback if a feasibility test fails.
+- New invariant: never state a result the paper proves as a hypothesis of the main theorem; the statement auditor treats one as blocking. `bv_decide` joins `native_decide` in the Lean rules.
+
 ## 0.2.0 — 2026-11-29
 
 - Add local gitignored author contact record (`scripts/author-contact.py`, `.palomar/outreach.json`), do-not-contact list checks in `scripts/draft-author-email.py`, non-blocking `release.sh` endorsement warning, and CI guard against committing `outreach.json`.

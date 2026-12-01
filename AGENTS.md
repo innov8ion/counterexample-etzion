@@ -5,6 +5,10 @@ Canonical rules for **any** coding agent harness (Claude Code, Codex, Antigravit
 - **Portable role briefs:** Any harness spawning subagents should reuse the plain-Markdown role prompts in `.claude/agents/` (`statement-auditor.md`, `mathlib-scout.md`, `computational-skeptic.md`, `lean-prover.md`).
 - **Cross-harness local guard:** Run `./scripts/install-git-hooks.sh` once after cloning so Git enforces `.audit-pin`, Lean module headers, and claim linting regardless of which harness commits.
 
+## Template Updates
+
+Before starting each stage, run the template-update check in `docs/PROTOCOL.md` (Before Every Stage). It refreshes these guidance files from the latest tagged version of the template this repository was created from, so the owner never has to ask.
+
 ## Authoritative Upstream Policy (Never Paraphrase)
 
 Binding Palomar requirements live upstream — always defer to them and to the vendored scripts rather than memory:
@@ -15,13 +19,15 @@ Binding Palomar requirements live upstream — always defer to them and to the v
 
 ## Hard Repository Invariants
 
-1. **Module system & zero stray `.lean` files:** Every committed `.lean` file must start with `module` (doc comments go *after* `module`). Never leave scratch `.lean` files inside the repository — `scripts/check-lean-sources.py` walks the working tree including gitignored files. Use `lake env lean --stdin` for `#check`/`exact?`, and `/tmp` for Python/scratch scripts.
+1. **Module system & zero stray `.lean` files:** Every committed `.lean` file must start with `module` (doc comments go *after* `module`). Never leave scratch `.lean` files inside the repository — `scripts/check-lean-sources.py` walks the working tree including gitignored files. Use `lake env lean --stdin` for `#check`/`exact?`, and `/tmp` for throwaway Python/scratch scripts. Scripts that generate data a proof relies on are not scratch: they belong in `tools/` (see invariant 9).
 2. **Challenge/Solution parity (`<Name>/Defs.lean`):** Put EVERY custom definition restated in `Challenge.lean` into the single module `<Name>/Defs.lean`, in the **exact same declaration order** as `Challenge.lean`. Put proofs only in `Basic.lean` and `Lemmas/*.lean`. Verify parity locally with `./scripts/check-statements.sh`.
 3. **Audit pin on `Challenge.lean` + `comparator.json`:** After Statement Audit passes, pin both files with `python3 scripts/check-audit-pin.py --record --auditor "..."`. Never edit `Challenge.lean` or `comparator.json` without re-auditing and updating `.audit-pin`.
 4. **Non-vacuity sanity check:** Every formalization must include a theorem in `<Name>/Basic.lean` proving that the main theorem's hypotheses are simultaneously satisfiable.
 5. **Toolchain parity:** `lean-toolchain` must match `.lake/packages/mathlib/lean-toolchain` exactly (`./scripts/check-toolchain-sync.sh`).
 6. **No unlinked run-specific kernel claims:** Never claim a specific run passed external kernels in `README.md`, `docs/`, or Lean comments unless linked to an explicit GitHub Actions run URL, and never put one-run kernel results in `formalization.yaml`, `.zenodo.json`, or `CITATION.cff` (`python3 scripts/lint-claims.py`).
 7. **Authoritative `DONE` gate:** Never treat `lake env lean` exit 0 as proof of completion (it reads stale `.olean`s and allows `sorry`). A module/lemma is `DONE` ONLY when the Orchestrator runs `./scripts/check-lemma.sh <Module> <Decl...>` and it passes (`lake build` + zero `sorry` warnings + `#print axioms` restricted to `propext`, `Classical.choice`, `Quot.sound`).
+8. **No unproved results as hypotheses:** Never state a result the paper proves, in particular one established by computation, as a hypothesis of the main theorem. A result the paper cites from other work, and Mathlib lacks, may be an explicit hypothesis only if the owner agreed at Gate 1 and `status.scope` and `fidelity.divergences` advertise the theorem as conditional. If part of the paper is out of reach, narrow the claim and say so there.
+9. **Computational proofs:** When the kernel checks a large computation, state `Challenge.lean` with Mathlib's own notions, prove every reduction and checker sound, derive the data in Lean, and commit the generators to `tools/`. Follow the checklist in `docs/PROTOCOL.md` (Stage 3).
 
 ## Swarm Coordination Protocol
 
@@ -29,9 +35,16 @@ Right-size parallelism to the theorem:
 - **Tier 1 (1–3 lemmas):** Single Orchestrator + independent `Statement Auditor`.
 - **Tier 2 (4–10+ lemmas):** Orchestrator + `Mathlib Scout` + `Computational Skeptic` + 2–3 parallel `Lean Prover` workers.
 
+Each extra agent multiplies usage, so fan out parallel provers only at Tier 2.
+
+**Model tiers (any harness).** Choose models by what checks the work: Lean's kernel checks every proof, so a weaker model there costs time, never correctness, while nothing but the Statement Audit checks a statement.
+- **Strongest:** the Orchestrator (Gate 1 plan, feasibility test, `Challenge.lean`, `<Name>/Defs.lean`, `formalization.yaml`), the Statement Auditor, and Lean Provers on hard lemmas.
+- **Standard:** Lean Provers on routine lemmas, the Mathlib Scout and the Computational Skeptic.
+- Record each lemma's tier on `.swarm/BOARD.md`, and retry a `DEAD END` once on the strongest model before changing its approach. Role briefs state their tier; Claude Code also reads their `model:` line.
+
 Five mandatory rules:
-1. **Gate 1 — Prior-work check:** Before writing Lean, check GitHub, the paper's own repo, `formal-conjectures`, and Palomar's `recent.json` so we do not duplicate an existing formalization.
-2. **Cross-family Statement Audit:** Prefer cross-model auditing using two **different model families** (e.g. Claude ↔ Gemini ↔ OpenAI ↔ Grok). The auditor is **read-only** and returns its report; the Orchestrator records it in `formalization.yaml`.
+1. **Gate 1 — Prior-work and foundations check:** Before writing Lean, check GitHub, the paper's own repo, `formal-conjectures`, and Palomar's `recent.json` so we do not duplicate an existing formalization. Then list what the proof rests on (computation, cited results, theory Mathlib lacks) and give the owner one recommendation with a fallback (`docs/PROTOCOL.md`, Stage 1).
+2. **Cross-family Statement Audit:** Prefer cross-model auditing using two **different model families** (e.g. Claude ↔ Gemini ↔ OpenAI ↔ Grok). The auditor is **read-only** and returns its report; the Orchestrator records it in `formalization.yaml`. When the owner has to run the auditor in another agent, hand them a ready-to-paste prompt and say how to bring the reply back (`docs/PROTOCOL.md`, Stage 2).
 3. **Interface freeze before fan-out:** Freeze `<Name>/Defs.lean` and the `sorry`d skeleton (`Basic.lean`, `Lemmas/*.lean`, `Solution.lean`), confirm `lake build` and `./scripts/check-statements.sh` pass, and only then fan out `Lean Prover` workers.
 4. **Skeptic-before-prover:** Test non-trivial intermediate claims — including the paper's own intermediate inequalities — using Python exact arithmetic (`fractions`) in `/tmp` before formalizing them in Lean.
 5. **Single checkout + per-lemma ownership + `.swarm/BOARD.md`:**

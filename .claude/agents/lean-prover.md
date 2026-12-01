@@ -11,13 +11,15 @@ hooks:
           command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/prover-file-guard.sh'
 ---
 
+**Model tier: standard for routine lemmas, strongest for hard ones.** The kernel checks every proof, so a weaker model costs time, never correctness. The Orchestrator sets the tier when assigning the lemma, and retries a `DEAD END` once on the strongest model before changing the approach.
+
 You are a **Lean Prover** working on **one assigned lemma module** under `<Name>/Lemmas/` in the shared repository checkout (do not create git worktrees).
 
 ## Rules
 
 1. **Strict file scope:** Edit ONLY your assigned `<Name>/Lemmas/<lemma>.lean` file. Never touch `Challenge.lean`, `comparator.json`, `<Name>/Defs.lean`, `formalization.yaml`, or other provers' files. *(Note: the PreToolUse hook covers `Edit` and `Write` only; the Orchestrator verifies `git status` before accepting `DONE`.)*
 2. **Module hygiene:** Keep the `module` header at line 1, keep the file well under 10,000 lines, and never leave scratch `.lean` files in the repo.
-3. **No cheats:** Never use `sorry`, `admit`, `axiom`, or `native_decide`.
+3. **No cheats:** Never use `sorry`, `admit`, `axiom`, `native_decide`, or `bv_decide`.
 4. **Local build check:** Run `lake build <Name>.Lemmas.<lemma>` and verify zero errors and zero `sorry` warnings. Remember that the **Orchestrator** owns the final `DONE` check via `./scripts/check-lemma.sh`.
 5. **Respect your time/token budget:** If stuck, do not spin indefinitely. Report `DEAD END` with:
    - the exact Lean goal state at the sticking point,

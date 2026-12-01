@@ -1,6 +1,18 @@
 # 6-Stage Formalization & Publishing Protocol
 
-Detailed operational runbook for `palomar-agent-template`. Agents should read only the stage they are currently executing.
+Detailed operational runbook for `palomar-agent-template`. Agents should read only the stage they are currently executing, after the template-update check below.
+
+---
+
+## Before Every Stage — Template Update
+
+Guidance improves after a repository is created from this template. Check before starting each stage; the owner should never have to ask.
+
+1. Find the template: `gh repo view --json templateRepository -q '.templateRepository | "\(.owner.login)/\(.name)"'`. If that prints nothing (this is the template itself, or a fork), skip this section.
+2. Find its latest tagged version: `gh api repos/<template>/tags --paginate -q '.[].name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1`. Only tags count, never the tip of `main`. If there is no such tag, or it is not newer than the local `.template-version`, stop here.
+3. Compare the guidance files at that tag (`gh api "repos/<template>/contents/<path>?ref=<tag>"`) with the local ones: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/PROTOCOL.md`, `.claude/agents/*.md`, `.claude/rules/*.md`, `.agents/skills/*/SKILL.md`, `CHANGELOG.md`, `.template-version`. An update never touches anything else: no scripts, workflows, settings, hooks, Lean files, metadata, or vendored files.
+4. Apply nothing, and show the owner the difference first, if the update (a) changes `Submission & Release Guardrails` in `AGENTS.md`, Stage 5 or 6 below, or this section, or (b) would overwrite a guidance file that was edited in this repository outside earlier template updates.
+5. Otherwise replace those files, commit the update on its own (`Update template guidance to <tag>`), and tell the owner in one line which rules changed, from the new `CHANGELOG.md` entries. If a new rule applies to work already done, say what has to be redone.
 
 ---
 
@@ -10,7 +22,16 @@ Detailed operational runbook for `palomar-agent-template`. Agents should read on
 2. **Prior-formalization check (mandatory):**
    - Run `python3 scripts/check-prior-work.py <arXiv-id> [title words...]` to query Palomar's public registry, then run the printed `gh search repos` and `google-deepmind/formal-conjectures` searches.
    - Confirm the result is not already formalized or registered.
-3. **Human Gate 1:** Confirm the exact theorem(s) to formalize, install the local pre-commit guard, initialize the repo, and fetch the Mathlib cache and pinned arXiv source:
+3. **Foundations check:** List what the proof rests on besides its own argument, and what each would cost here:
+   - **Computation** (a computer search, a SAT or ILP solver, numerical work, a long case analysis): can Lean's kernel check it under this template's rules, meaning proofs and ordinary `decide` only, with no `native_decide`, no `bv_decide`, no external solver and no extra axioms? Where that is doubtful, plan a time-boxed feasibility test as the first step of Stage 2.
+   - **Results cited from other work:** find each in Mathlib and name the declaration. One that Mathlib lacks must be proved here, at an estimated cost, or, if it is a standard published theorem, proposed to the owner as an explicit hypothesis of a theorem advertised as conditional.
+   - **Definitions and theory Mathlib lacks:** estimate what must be built before the statement can be written.
+4. **Human Gate 1:** Give the owner one recommendation they can accept with a yes:
+   - the exact theorem(s) to formalize, and anything left as a stretch goal;
+   - what step 3 found: any feasibility test with its time box, and any cited result proposed as a hypothesis;
+   - the fallback if the plan fails. A narrower result is a fallback only if it would still meet Palomar's suitability tests on its own (PalomarPolicy `CONTRIBUTING.md`, "Decide whether the result is suitable"; read it, do not rely on memory) and its `formalization.yaml` (`status.scope`, `fidelity.divergences`) says plainly what it does not prove. A supporting lemma presented as the main theorem does not meet them; then the only fallback is to release the claim.
+
+   Never offer a version that states a result the paper itself proves, such as the outcome of its computer search, as a hypothesis of the main theorem. Once the owner confirms, install the local pre-commit guard, initialize the repo, and fetch the Mathlib cache and pinned arXiv source (skip any of these already done):
    ```bash
    ./scripts/install-git-hooks.sh
    ./scripts/init.sh <PascalCaseName>
@@ -23,15 +44,27 @@ Detailed operational runbook for `palomar-agent-template`. Agents should read on
 
 ## Stage 2 — Statement Authoring & Cross-Family Audit
 
-1. **Mathlib Scout:** Use `lake env lean --stdin` (`#check`, `exact?`, `#print`) to locate canonical Mathlib definitions. Avoid inventing custom definitions in `Challenge.lean` when Mathlib already defines the concept.
-2. **Author `Challenge.lean` + `<Name>/Defs.lean` + `formalization.yaml`:**
+1. **Feasibility test (if agreed at Gate 1):** Run it before writing `Challenge.lean`, within its time box, on a representative slice of the computation. Probe with `lake env lean --stdin` or a file outside the repository, never a scratch `.lean` file inside it.
+   - **Measure** time and peak memory for the heaviest slice in Lean's kernel **and** in NanoDa (the toolchain's `leanexport` and `nanoda_bin`, as in `scripts/kernels-local.sh`). An external kernel can be much slower on large `decide` proofs. If the replay needs a temporary module inside the repository, delete it before the next commit.
+   - **Estimate** the whole build plus replay, and multiply the time by 3 for a hosted runner unless you have a measurement from one.
+   - **Read the limits; do not remember them.** Palomar's are the `limits` in `verification-profile.json` of `PalomarRegistry/PalomarSubmission`, at the `pipeline_commit` pinned in `.github/workflows/palomar-preflight.yml`: `execution_budget_seconds` for time, and `memory_max_percent` of the runner's RAM for memory. This repository's own is `timeout-minutes` of the job `build-and-nanoda` in `.github/workflows/ci.yml`, a setting the owner can raise.
+   - **Fits:** the estimate uses at most half of this repository's CI limit and half of Palomar's memory limit. Report the numbers to the owner and continue to the next step without waiting.
+   - **Fits Palomar but not this repository's CI limit:** the estimate uses at most half of Palomar's time and memory limits. The paper is still feasible. Stop and ask the owner one question: whether to raise the CI job's `timeout-minutes`. Never change it without their yes.
+   - **Otherwise:** stop, report the numbers, and offer the fallback agreed at Gate 1.
+2. **Mathlib Scout:** Use `lake env lean --stdin` (`#check`, `exact?`, `#print`) to locate canonical Mathlib definitions. Avoid inventing custom definitions in `Challenge.lean` when Mathlib already defines the concept.
+3. **Author `Challenge.lean` + `<Name>/Defs.lean` + `formalization.yaml`:**
    - Keep `Challenge.lean` under **300 lines / 32 KiB** (Palomar hard limit: 1,000 lines / 100 KiB), starting with `module`, importing **only** Lean core / allowlisted Mathlib / Tau Ceti / CSLib.
    - Place every custom definition needed by `Challenge.lean` in `<Name>/Defs.lean` in the **exact same declaration order** as `Challenge.lean`.
    - State conditional hypotheses explicitly per theorem (or bundled typeclass), never via `axiom` or section `variable`s.
    - Write a hypothesis-satisfiability sanity theorem in `<Name>/Basic.lean` proving the hypotheses are non-vacuous.
    - Fill `formalization.yaml` completely (pinned arXiv version URL in `sources`, honest `automation`, `fidelity.divergences`, `status.scope`, valid bare ORCID if provided).
-3. **Cross-Family Statement Audit:**
+4. **Cross-Family Statement Audit:**
    - Have a **different model family** (e.g. Claude ↔ Gemini ↔ OpenAI ↔ Grok) run the `statement-auditor` role (read-only), passing the **explicit `.tex` file paths** printed by `scripts/fetch-arxiv.py` (since `Grep`/`Glob` skip hidden gitignored `.arxiv/`, whereas `Read` works on explicit paths).
+   - **Hand-off to the owner.** The owner runs the auditor in another agent, so give them everything ready to paste; never ask them to assemble it:
+     - Write the auditor's prompt to `.swarm/audit-prompt.md` (gitignored) and also show it in full. It gives the repository's absolute path to open as the workspace; tells the auditor to read and follow `.claude/agents/statement-auditor.md`, edit nothing and run nothing that writes; lists the absolute paths of `Challenge.lean`, `<Name>/Defs.lean`, `comparator.json`, `formalization.yaml` and every `.tex` file; and asks for the verdict in that role's output format. The audit needs no network access.
+     - Name your own model family, and which agents count as different: Gemini (Antigravity, Gemini CLI), OpenAI (Codex), Grok (Grok Build), Claude (Claude Code); GitHub Copilot counts only with a model from a different family.
+     - Say how to bring the result back: paste the auditor's whole reply into this conversation. If the owner has no agent from another family, run the role in a fresh-context subagent instead, and record it in `review.notes` as a same-family audit.
+   - On `FAIL`, fix the blocking issues, write a new prompt and hand off again; the owner only relays.
    - Auditor compares `Challenge.lean` + `<Name>/Defs.lean` + `comparator.json` + `formalization.yaml` line-by-line against those `.tex` files, checking for: vacuous hypotheses, weakened domains (`Fin n` vs Banach/Hilbert), hidden `Nat` truncation/subtraction, missing regularity assumptions, or fidelity gaps.
    - Once the auditor returns `PASS`, the Orchestrator records the audit summary in `formalization.yaml` (`review.notes`, `fidelity.divergences`) and pins `Challenge.lean` + `comparator.json`:
      ```bash
@@ -44,7 +77,14 @@ Detailed operational runbook for `palomar-agent-template`. Agents should read on
 
 1. **Interface Freeze:** Orchestrator builds a compiling skeleton (`<Name>/Defs.lean`, `<Name>/Basic.lean`, `<Name>/Lemmas/*.lean`, `Solution.lean`) with `sorry`d proofs and runs `./scripts/check-statements.sh` to confirm `Challenge` and `Solution` elaborated types match identically. Do **not** modify `Defs.lean` during fan-out.
 2. **Skeptic Gate:** Run `computational-skeptic` (Python `fractions` exact arithmetic in `/tmp`) on non-trivial intermediate claims — including the paper's own intermediate lemmas — to catch typos, missing constants, or false steps before formalizing.
-3. **Per-Lemma Fan-Out (Tier 2):**
+3. **Computational proofs** (when the kernel checks a large computation):
+   - Keep `Challenge.lean` in Mathlib's own notions for the objects involved. Encodings chosen for speed (bitmasks, lists, arrays) appear only in proofs, each with a proved lemma linking it to the Mathlib meaning.
+   - Prove every reduction sound: whatever a pruning or symmetry step discards provably cannot satisfy the claim. Agreeing with the paper's counts is a sanity check, not a proof.
+   - Derive in Lean every piece of data the checked statements are about, or prove supplied data equal to its definition. Certificates, such as search traces, may be supplied, because the kernel checks them.
+   - Prove each certificate checker sound, and commit a tamper test as a theorem: the checker rejects a certificate with one changed entry.
+   - Split large `decide +kernel` checks across theorems so memory stays bounded.
+   - Commit the generators to `tools/` with the exact command that regenerates every data file, and pin their inputs.
+4. **Per-Lemma Fan-Out (Tier 2):**
    - Orchestrator initializes `.swarm/BOARD.md` (gitignored) with `OPEN` lemmas.
    - Each `lean-prover` owns exactly one `<Name>/Lemmas/<lemma>.lean` file in the shared checkout (no worktrees).
    - For heavy modules that risk 16 GB RAM OOM on CI if built in parallel, chain imports so Lake builds them sequentially.
