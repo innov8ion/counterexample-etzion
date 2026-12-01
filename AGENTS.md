@@ -7,7 +7,7 @@ Canonical rules for **any** coding agent harness (Claude Code, Codex, Antigravit
 
 ## Template Updates
 
-Before starting each stage, run the template-update check in `docs/PROTOCOL.md` (Before Every Stage). It refreshes these guidance files from the latest tagged version of the template this repository was created from, so the owner never has to ask.
+Before starting each stage, run `./scripts/update-guidance.sh`, then the model check (`docs/PROTOCOL.md`, Before Every Stage). The script refreshes these guidance files from the latest tagged version of the template this repository was created from, and stops for the owner when an update touches the submission and release rules. The owner never has to ask for either.
 
 ## Authoritative Upstream Policy (Never Paraphrase)
 
@@ -40,11 +40,11 @@ Each extra agent multiplies usage, so fan out parallel provers only at Tier 2.
 **Model tiers (any harness).** Choose models by what checks the work: Lean's kernel checks every proof, so a weaker model there costs time, never correctness, while nothing but the Statement Audit checks a statement.
 - **Strongest:** the Orchestrator (Gate 1 plan, feasibility test, `Challenge.lean`, `<Name>/Defs.lean`, `formalization.yaml`), the Statement Auditor, and Lean Provers on hard lemmas.
 - **Standard:** Lean Provers on routine lemmas, the Mathlib Scout and the Computational Skeptic.
-- Record each lemma's tier on `.swarm/BOARD.md`, and retry a `DEAD END` once on the strongest model before changing its approach. Role briefs state their tier; Claude Code also reads their `model:` line.
+- Record each lemma's tier on `.swarm/BOARD.md`, and retry a `DEAD END` once on the strongest model before changing its approach. Role briefs state their tier; Claude Code also reads their `model:` line. The main session cannot switch its own model: the model check at the start of each stage asks the owner when a switch would help, and records which model did which stage.
 
 Five mandatory rules:
 1. **Gate 1 — Prior-work and foundations check:** Before writing Lean, check GitHub, the paper's own repo, `formal-conjectures`, and Palomar's `recent.json` so we do not duplicate an existing formalization. Then list what the proof rests on (computation, cited results, theory Mathlib lacks) and give the owner one recommendation with a fallback (`docs/PROTOCOL.md`, Stage 1).
-2. **Cross-family Statement Audit:** Prefer cross-model auditing using two **different model families** (e.g. Claude ↔ Gemini ↔ OpenAI ↔ Grok). The auditor is **read-only** and returns its report; the Orchestrator records it in `formalization.yaml`. When the owner has to run the auditor in another agent, hand them a ready-to-paste prompt and say how to bring the reply back (`docs/PROTOCOL.md`, Stage 2).
+2. **Independent Statement Audit:** Nothing checks a statement but this audit. Run it from your own harness with no question to the owner: a fresh-context, **read-only** subagent on a different model from the drafter's, given only the files and the paper's source. A different model family (e.g. Claude ↔ Gemini ↔ OpenAI ↔ Grok) is a further check the owner can opt into. Record which model audited in `formalization.yaml` (`docs/PROTOCOL.md`, Stage 2).
 3. **Interface freeze before fan-out:** Freeze `<Name>/Defs.lean` and the `sorry`d skeleton (`Basic.lean`, `Lemmas/*.lean`, `Solution.lean`), confirm `lake build` and `./scripts/check-statements.sh` pass, and only then fan out `Lean Prover` workers.
 4. **Skeptic-before-prover:** Test non-trivial intermediate claims — including the paper's own intermediate inequalities — using Python exact arithmetic (`fractions`) in `/tmp` before formalizing them in Lean.
 5. **Single checkout + per-lemma ownership + `.swarm/BOARD.md`:**

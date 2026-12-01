@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.0 — 2026-11-30
+
+- The Statement Audit runs from the drafting agent's own harness, with no step for the owner: a fresh-context, read-only subagent on a different model from the drafter's, given only the files and the paper's source. A different model family becomes an opt-in further check (Codex's read-only command is given; other tools only with a confirmed read-only mode), since it needs a second tool and sends files to another provider. `review.notes` records which model audited and whether it was the same family. "Cross-Family Statement Audit" is renamed "Independent Statement Audit".
+
+## 0.9.0 — 2026-11-30
+
+- Author identity is settled once, at Gate 1 (proposed from what is already on record, else from Git; ORCID and affiliation optional), and written in the form each file needs: one string in `formalization.yaml`, family and given names with a full ORCID link in `CITATION.cff`, "Family, Given" with the bare ORCID in `.zenodo.json`. The agent shows the exact lines and asks the owner to confirm before writing; the statement auditor checks the three files agree.
+
+## 0.8.0 — 2026-11-30
+
+- Model check at the start of each stage: every stage names the tier it needs; the agent says which harness and model it is on, asks the owner to switch only when they differ (naming the exact model and setting from a dated table), and records which model did which stage for `formalization.yaml`.
+- `scripts/update-guidance.sh` performs the template update the same way every time: latest `vX.Y.Z` tag, guidance files only, its own commit, and exit code 3 with the difference when the owner must see it first. `test/update_guidance_test.sh` covers it offline.
+- Feasibility lessons from a real run: NanoDa's memory grows across theorems and is not bounded by splitting them; the CI job checks in Lean's kernel twice; and one time-boxed optimization pass is recommended before the fallback when specific reductions can be named.
+
 ## 0.7.0 — 2026-11-30
 
 - Feasibility is judged against the real limits, read rather than remembered: Palomar's pinned `verification-profile.json` for time and memory, and this repository's own CI job limit, which the owner can raise. Three outcomes: fits; fits Palomar but needs the owner's yes to raise the CI limit; or the Gate 1 fallback.
