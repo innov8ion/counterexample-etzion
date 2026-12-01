@@ -1,0 +1,6 @@
+{
+  "challenge_sha256": "a49e97c9b567ae94c35d5f67869bd3e5bdc431cab6e52156227655e7e30a4f28",
+  "comparator_sha256": "e5b6c52465188f0bf5d167629e74d4936e2471c61fdf37a04151da6f10d4206d",
+  "auditor": "Fable 5.2 (claude-fable-5-2), fresh-context read-only Claude Code subagent, same family as drafter (Opus 5.5); PASS 2026-11-30",
+  "recorded_utc": "2026-12-01T01:39:30Z"
+}

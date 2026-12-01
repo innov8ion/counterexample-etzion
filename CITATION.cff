@@ -1,16 +1,20 @@
 cff-version: 1.2.0
 message: "If you use this formalization, please cite it using the metadata below."
-title: "TEMPLATE: Formalization of <Paper Title> in Lean 4"
+title: "Formalization of A counterexample to the Etzion-Silberstein conjecture in Lean 4"
 version: "1.0.0"
 license: "Apache-2.0"
-repository-code: "TEMPLATE: https://github.com/<owner>/<repo>"
+repository-code: "https://github.com/innov8ion/counterexample-etzion"
 authors:
-  - family-names: "TEMPLATE: Last"
-    given-names: "TEMPLATE: First"
-    orcid: "TEMPLATE: https://orcid.org/0000-0000-0000-0000"
+  - family-names: "Goldstick"
+    given-names: "David I."
+    orcid: "https://orcid.org/0009-0000-3722-2887"
 references:
   - type: article
-    title: "TEMPLATE: Original Paper Title"
+    title: "A counterexample to the Etzion-Silberstein conjecture"
+    authors:
+      - family-names: "Prajapati"
+        given-names: "Jitendra"
     identifiers:
       - type: other
-        value: "TEMPLATE: arXiv:YYYY.NNNNNv1"
+        value: "arXiv:2608.08478v2"
+    url: "https://arxiv.org/abs/2608.08478v2"
