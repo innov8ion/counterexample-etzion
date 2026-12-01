@@ -75,10 +75,14 @@ automation:
       framework: "Claude Code"
       tool_setup: >-
         Claude Code agent following this repository's AGENTS.md and docs/PROTOCOL.md. Opus 5.5
-        drafted the statement, ran the feasibility test and wrote Python generators for search
-        data and certificates (tools/); Fable 5.2 ran the independent statement audit in a
-        read-only subagent. Computation is kernel-checked with decide +kernel (no native_decide
-        or bv_decide).
+        drafted the statement, ran the feasibility test, wrote the spike generators, orchestrated
+        part of Stage 3, ran Stage 4, and proved the routine lemma files as subagents (encodings,
+        code lemmas, refutation-checker soundness, dual space, lower bound). Fable 5.2 ran the
+        independent statement audit in a read-only subagent, designed the checkers, certificate
+        generator (tools/gen_certs.py) and proof interface, and proved the hard lemma files as
+        subagents (checker specifications, kernel-lift obstruction, filter soundness, spread-set
+        classification, normal form). Computation is kernel-checked with decide +kernel (no
+        native_decide or bv_decide).
       cost:
         wall_time: "in progress"
         spend_usd: "not tracked"
