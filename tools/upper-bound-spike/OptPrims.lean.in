@@ -1,0 +1,78 @@
+/-! Optimized spike: kernel-checkable pieces of the upper-bound computation, written with the
+accelerated `Nat` primitives directly (no `BEq`/`Decidable` instance layers). -/
+namespace Opt
+
+/-! ## Primitives on 16-bit matrix codes (bit `4i+j` = entry `(i,j)`) -/
+@[inline] def nz (x : Nat) : Bool := Nat.ble 1 x
+@[inline] def eqN (x y : Nat) : Bool := Nat.beq x y
+def row (M i : Nat) : Nat := Nat.land (Nat.shiftRight M (4 * i)) 15
+def inv4 (a b c d : Nat) : Bool :=
+  nz a && nz b && nz (Nat.xor a b) && nz c && nz (Nat.xor a c) && nz (Nat.xor b c) &&
+  nz (Nat.xor (Nat.xor a b) c) && nz d && nz (Nat.xor a d) && nz (Nat.xor b d) &&
+  nz (Nat.xor (Nat.xor a b) d) && nz (Nat.xor c d) && nz (Nat.xor (Nat.xor a c) d) &&
+  nz (Nat.xor (Nat.xor b c) d) && nz (Nat.xor (Nat.xor (Nat.xor a b) c) d)
+/-- The matrix is invertible over `𝔽₂` (its four rows are linearly independent). -/
+def isInv (M : Nat) : Bool := inv4 (row M 0) (row M 1) (row M 2) (row M 3)
+@[inline] def bit (r k : Nat) : Nat := Nat.land (Nat.shiftRight r k) 1
+def rowMul (r b0 b1 b2 b3 : Nat) : Nat :=
+  Nat.xor (Nat.xor (Nat.mul (bit r 0) b0) (Nat.mul (bit r 1) b1))
+    (Nat.xor (Nat.mul (bit r 2) b2) (Nat.mul (bit r 3) b3))
+def mm4 (A b0 b1 b2 b3 : Nat) : Nat :=
+  Nat.lor (Nat.lor (rowMul (row A 0) b0 b1 b2 b3) (Nat.shiftLeft (rowMul (row A 1) b0 b1 b2 b3) 4))
+    (Nat.lor (Nat.shiftLeft (rowMul (row A 2) b0 b1 b2 b3) 8)
+      (Nat.shiftLeft (rowMul (row A 3) b0 b1 b2 b3) 12))
+/-- Matrix product `A * B`. -/
+def mm (A B : Nat) : Nat := mm4 A (row B 0) (row B 1) (row B 2) (row B 3)
+def par4 (x : Nat) : Nat :=
+  Nat.land (Nat.xor (Nat.xor x (Nat.shiftRight x 1)) (Nat.xor (Nat.shiftRight x 2) (Nat.shiftRight x 3))) 1
+def par16 (x : Nat) : Nat :=
+  par4 (Nat.land (Nat.xor (Nat.xor x (Nat.shiftRight x 4)) (Nat.xor (Nat.shiftRight x 8) (Nat.shiftRight x 12))) 15)
+/-- Frobenius product `⟨A, B⟩ = ∑ A_ij B_ij` over `𝔽₂`. -/
+def dot (A B : Nat) : Nat := par16 (Nat.land A B)
+def inSpan4 (X s1 s2 s3 s4 : Nat) : Bool :=
+  let t1 := Nat.xor s1 s2
+  let t2 := Nat.xor s3 s4
+  eqN X 0 || eqN X s1 || eqN X s2 || eqN X t1 || eqN X s3 || eqN X (Nat.xor s1 s3) ||
+  eqN X (Nat.xor s2 s3) || eqN X (Nat.xor t1 s3) || eqN X s4 || eqN X (Nat.xor s1 s4) ||
+  eqN X (Nat.xor s2 s4) || eqN X (Nat.xor t1 s4) || eqN X t2 || eqN X (Nat.xor s1 t2) ||
+  eqN X (Nat.xor s2 t2) || eqN X (Nat.xor t1 t2)
+def memN (x : Nat) : List Nat → Bool
+  | [] => false
+  | y :: ys => eqN x y || memN x ys
+def Id4 : Nat := 33825
+
+/-! ## Scans: `scanDesc p base n` lists `x ∈ [base, base + n)` with `p x`, descending -/
+def scanDesc (p : Nat → Bool) (base : Nat) : Nat → List Nat
+  | 0 => []
+  | n + 1 => if p (base + n) then (base + n) :: scanDesc p base n else scanDesc p base n
+def inT0 (X : Nat) : Bool := isInv X && isInv (Nat.xor X Id4)
+def inTB (B Y : Nat) : Bool := inT0 Y && inT0 (Nat.xor Y B)
+
+/-! ## The three spread-set class representatives -/
+def spreadBasis : Nat → Nat × Nat × Nat × Nat
+  | 0 => (33439, 16862, 10743, 7658)
+  | 1 => (11175, 33825, 58261, 5883)
+  | _ => (9790, 21431, 33825, 14402)
+def inS (k X : Nat) : Bool :=
+  let s := spreadBasis k
+  inSpan4 X s.1 s.2.1 s.2.2.1 s.2.2.2
+def canonB : Nat → Nat
+  | 0 => 4698 | 1 => 4699 | 2 => 4700 | 3 => 4701 | _ => 4713
+
+/-- B-normalization certificate: `P` invertible with `P X = canonB k * P`. -/
+def bnormOk (X : Nat) (c : Nat × Nat) : Bool := isInv c.2 && eqN (mm c.2 X) (mm (canonB c.1) c.2)
+def allZip {α β : Type} (f : α → β → Bool) : List α → List β → Bool
+  | [], [] => true
+  | a :: as, b :: bs => f a b && allZip f as bs
+  | _, _ => false
+/-- C-normalization certificate: `Q` invertible, commuting with `B`, `Q C = r Q`, `r` a C-rep. -/
+def cnormOk (B : Nat) (reps : List Nat) (C : Nat) (c : Nat × Nat) : Bool :=
+  isInv c.1 && eqN (mm c.1 B) (mm B c.1) && eqN (mm c.1 C) (mm c.2 c.1) && memN c.2 reps
+/-- Left-right certificate: `P X Q ∈ S_k` for `X ∈ {I, B, C, D}`. -/
+def lrOk (B C : Nat) (D : Nat) (c : Nat × Nat × Nat × Nat) : Bool :=
+  eqN D c.1 && isInv c.2.1 && isInv c.2.2.1 &&
+  inS c.2.2.2 (mm c.2.1 c.2.2.1) && inS c.2.2.2 (mm (mm c.2.1 B) c.2.2.1) &&
+  inS c.2.2.2 (mm (mm c.2.1 C) c.2.2.1) && inS c.2.2.2 (mm (mm c.2.1 D) c.2.2.1)
+/-- All valid partners `D` of `C` carry a left-right certificate, in order. -/
+def pairsOk (B : Nat) (TB : List Nat) (C : Nat) (certs : List (Nat × Nat × Nat × Nat)) : Bool :=
+  allZip (lrOk B C) (TB.filter (fun D => !eqN D C && inTB B (Nat.xor C D))) certs

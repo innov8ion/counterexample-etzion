@@ -1,0 +1,41 @@
+/-! Spike: kernel replay of a SAT-refutation certificate for the kernel-lift constraints.
+A system is a list of (mask, rhs) linear equations over F₂, sorted by mask descending with
+distinct leading bits. Clause `(a, b)` means "form a = 1 or form b = 1". -/
+namespace Spike
+abbrev Sys := List (Nat × Nat)
+def red : Sys → Nat → Nat → Nat × Nat
+  | [], f, r => (f, r)
+  | (m, rr) :: s, f, r => if f ^^^ m < f then red s (f ^^^ m) (r ^^^ rr) else red s f r
+def ins : Sys → Nat → Nat → Sys
+  | [], f, r => [(f, r)]
+  | (m, rr) :: s, f, r => if f < m then (m, rr) :: ins s f r else (f, r) :: (m, rr) :: s
+def addAux (s : Sys) (p : Nat × Nat) : Option Sys :=
+  if p.1 = 0 then (if p.2 = 0 then some s else none) else some (ins s p.1 p.2)
+def add (s : Sys) (f r : Nat) : Option Sys := addAux s (red s f r)
+def isZero (p : Nat × Nat) : Bool := p.1 == 0 && p.2 == 0
+def det0 (s : Sys) (f : Nat) : Bool := isZero (red s f 0)
+def clause (cl : List (Nat × Nat)) (i : Nat) : Nat × Nat := cl.getD i (0, 0)
+def afterAdd (k : Sys → Option Nat) (st : Nat) : Option Sys → Option Nat
+  | none => some st
+  | some s => k s
+def node (cl : List (Nat × Nat)) : Nat → Sys → Nat → Option Nat
+  | 0, _, _ => none
+  | fuel + 1, s, st =>
+    let t := st &&& 255
+    let st' := st >>> 8
+    if t < 105 then
+      let c := clause cl t
+      if det0 s c.1 then afterAdd (fun s' => node cl fuel s' st') st' (add s c.2 1)
+      else if det0 s c.2 then afterAdd (fun s' => node cl fuel s' st') st' (add s c.1 1)
+      else none
+    else if t = 120 then
+      let c := clause cl (st' &&& 255)
+      if det0 s c.1 && det0 s c.2 then some (st' >>> 8) else none
+    else if t = 121 then
+      let c := clause cl (st' &&& 255)
+      let st2 := st' >>> 8
+      match afterAdd (fun sl => node cl fuel sl st2) st2 (add s c.1 1) with
+      | none => none
+      | some st3 =>
+        afterAdd (fun sr => node cl fuel sr st3) st3 ((add s c.1 0).bind (fun s0 => add s0 c.2 1))
+    else none
