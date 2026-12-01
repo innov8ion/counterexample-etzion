@@ -56,13 +56,14 @@ status:
     In progress. Challenge.lean states Theorem 1 of the paper in full (E is a Ferrers diagram,
     its Etzion–Silberstein bound at distance 3 is 12, a binary code of dimension 11 exists, and
     every such code has dimension at most 11) and the Corollary that the Etzion–Silberstein
-    conjecture is false. Proved so far: that E is a Ferrers diagram, the bound value, the
-    non-vacuity checks, and the deduction of the Corollary from the upper bound. Not yet
-    proved: the lower bound (explicit dimension-11 code) and the upper bound (computational
-    nonexistence of a dimension-12 code). Not formalized: the row-cone propagation identity
-    (Proposition, Section 7), the infinite families at every distance d >= 3, the remarks on the
-    transposed diagram and on minimality, and the puncturing–inclusion consequence.
-  sorry_count: 2
+    conjecture is false. Both are derived in Lean from supporting lemmas whose statements are
+    fixed; the proofs of those lemmas are in progress (see sorry_count). Already checked in
+    Lean's kernel, with no sorry: the classification, filter, refutation, transport and
+    lower-bound certificates under Lemmas/Cert, and the deduction of the upper bound from the
+    supporting lemmas. Not formalized: the row-cone propagation identity (Proposition,
+    Section 7), the infinite families at every distance d >= 3, the remarks on the transposed
+    diagram and on minimality, and the puncturing–inclusion consequence.
+  sorry_count: 79
   sorry_in_definitions: 0
   axioms: []
 

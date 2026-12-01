@@ -1,6 +1,9 @@
 module
 
 public import CounterexampleEtzion.Defs
+public import CounterexampleEtzion.Lemmas.Lower
+public import CounterexampleEtzion.Lemmas.NormalForm
+public import CounterexampleEtzion.Lemmas.Core
 
 public section
 
@@ -9,9 +12,10 @@ public section
 
 The pieces of `main_result` and the deduction of `etzionSilberstein_false` from them.
 
-The two computational halves, `lower_bound` (an explicit dimension-11 code, arXiv:2608.08478v2,
-Section 6) and `upper_bound` (no dimension-12 code, Sections 3–5), are still open (`sorry`);
-everything else here is proved.
+* `lower_bound`: the explicit dimension-11 code (`Lemmas/Lower.lean`).
+* `upper_bound`: a code of dimension at least `12` contains one of dimension `12`
+  (`Lemmas/Codes.lean`), which is equivalent to a code in normal form (`Lemmas/NormalForm.lean`),
+  and no code in normal form exists (`Lemmas/Core.lean`).
 -/
 
 namespace CounterexampleEtzion
@@ -33,15 +37,20 @@ theorem esBound_diagramE : esBound diagramE 3 = 12 := by
 theorem lower_bound :
     ∃ C : Submodule (ZMod 2) (Matrix (Fin 5) (Fin 6) (ZMod 2)),
       (∀ M ∈ C, SupportedOn diagramE M) ∧ MinRankAtLeast C 3 ∧
-        Module.finrank (ZMod 2) C = 11 := by
-  sorry
+        Module.finrank (ZMod 2) C = 11 :=
+  lower_bound_code
 
 /-- **Upper bound** (paper, Theorem 1): no binary code supported on `E` with minimum rank
 distance `3` has dimension `12` or more. -/
 theorem upper_bound (C : Submodule (ZMod 2) (Matrix (Fin 5) (Fin 6) (ZMod 2)))
     (hC : ∀ M ∈ C, SupportedOn diagramE M) (hd : MinRankAtLeast C 3) :
     Module.finrank (ZMod 2) C ≤ 11 := by
-  sorry
+  by_contra hlt
+  have h12 : 12 ≤ Module.finrank (ZMod 2) C := by omega
+  obtain ⟨C₁, hle, hdim⟩ := exists_le_finrank_eq_twelve h12
+  have hC₁ : IsCode C₁ := (IsCode.mk hC hd).mono hle
+  obtain ⟨k, hk, C', hC', hu⟩ := normal_form hC₁ hdim
+  exact core hk hC' hu
 
 /-- The conjecture fails at `(𝔽₂, E, 3)`: the bound is `12` but every code has dimension `≤ 11`. -/
 theorem not_etzionSilbersteinConjecture : ¬ EtzionSilbersteinConjecture := by
