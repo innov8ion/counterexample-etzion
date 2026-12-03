@@ -4,6 +4,7 @@ title: "Formalization of A counterexample to the Etzion-Silberstein conjecture i
 version: "1.0.0"
 license: "Apache-2.0"
 repository-code: "https://github.com/innov8ion/counterexample-etzion"
+doi: 10.5281/zenodo.24797214
 authors:
   - family-names: "Goldstick"
     given-names: "David I."
