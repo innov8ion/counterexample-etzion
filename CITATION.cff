@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this formalization, please cite it using the metadata below."
-title: "Formalization of A counterexample to the Etzion-Silberstein conjecture in Lean 4"
+title: "Lean 4 Formalization of Prajapati's Counterexample to the Etzion–Silberstein Conjecture"
 version: "1.0.0"
 license: "Apache-2.0"
 repository-code: "https://github.com/innov8ion/counterexample-etzion"

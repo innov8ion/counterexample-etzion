@@ -1,5 +1,5 @@
 {
-  "title": "Formalization of A counterexample to the Etzion-Silberstein conjecture in Lean 4",
+  "title": "Lean 4 Formalization of Prajapati's Counterexample to the Etzion–Silberstein Conjecture",
   "version": "1.0.0",
   "description": "Machine-checked Lean 4 / Mathlib formalization of arXiv:2608.08478v2 (J. Prajapati), A counterexample to the Etzion-Silberstein conjecture: for the Ferrers diagram (5,5,5,5,1,1) and minimum rank distance 3 over the binary field, the Etzion-Silberstein bound is 12 while the largest dimension of a binary linear rank-metric code supported on the diagram is 11, so the conjecture is false.",
   "upload_type": "software",
