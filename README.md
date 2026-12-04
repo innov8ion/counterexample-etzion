@@ -34,6 +34,11 @@ for the transposed diagrams (Corollary 10, with Remark 7 at `t = 0`); so for eve
 `d ≥ 3` some Ferrers diagram misses the bound over the binary field (Corollary 11). The smaller
 diagrams `(3, 3, 1, 1)` and `(4, 4, 4, 1, 1)` attain their bounds `2` and `6` (Remark 8).
 
+The paper also gives the rank distributions of its explicit codes: the dimension-11 code on `E`
+has `605`, `1098` and `344` nonzero codewords of rank `3`, `4` and `5`; the codes it builds
+recursively for `𝓔_t` have the same counts at ranks `t + 3`, `t + 4` and `t + 5`; and its code on
+`(4, 4, 4, 1, 1)` has `57` and `6` of rank `3` and `4`.
+
 ## What the Lean statement says
 
 The trusted statement is [`Challenge.lean`](Challenge.lean), written with Mathlib's own notions
@@ -55,7 +60,14 @@ Section 2 (rows and columns indexed from `0`):
 - `diagramFamily t`: the diagram `𝓔_t`, in closed form (four columns of height `t + 5`, two of
   height `t + 1`, then twelve columns of each height `t, t − 1, …, 1`);
 - `conjugateDiagram m c`: the transposed diagram;
-- `diagramE4 := ![3, 3, 1, 1]` and `diagramE5 := ![4, 4, 4, 1, 1]`.
+- `diagramE4 := ![3, 3, 1, 1]` and `diagramE5 := ![4, 4, 4, 1, 1]`;
+- `rankCount C k`: the number of matrices of rank `k` in the code `C`;
+- `genE`, `codeE`: the eleven generators displayed in the paper's Section 6, as matrices, and
+  their span;
+- `genFamily t`, `codeFamily t`: the recursively constructed generators after Corollary 10
+  (`M_i^(t+1)` has `e_i` in the new top row and `M_i^(t)` below it) and their span;
+- `genE5`, `codeE5`: the six generators of the code of Remark 8, from the paper's verification
+  package (`anc/e5_dim6_certificate.json` in the arXiv source), and their span.
 
 Version 1 states two theorems:
 
@@ -72,7 +84,7 @@ theorem main_result :
 theorem etzionSilberstein_false : ¬ EtzionSilbersteinConjecture
 ```
 
-Version 2 adds seven:
+Version 2 adds ten:
 
 | Theorem | Paper |
 |---|---|
@@ -83,8 +95,11 @@ Version 2 adds seven:
 | `conjugate_diagramFamily_result t`: the same for the transpose of `𝓔_t` | Corollary 10; Remark 7 at `t = 0` |
 | `esBound_not_attained_every_distance d`: for every `d ≥ 3`, some Ferrers diagram has every binary code below the bound | Corollary 11, first sentence |
 | `smaller_diagrams_attain`: `(3, 3, 1, 1)` and `(4, 4, 4, 1, 1)` have bounds `2` and `6` at distance `3`, and binary optima `2` and `6` | Remark 8 |
+| `codeE_rank_distribution`: `codeE` is supported on `E`, has dimension `11`, and has `1`, `605`, `1098`, `344` members of rank `0`, `3`, `4`, `5` | Section 6, rank distribution |
+| `codeFamily_rank_distribution t`: `codeFamily t` is supported on `𝓔_t`, has dimension `11`, and has `1`, `605`, `1098`, `344` members of rank `0`, `t + 3`, `t + 4`, `t + 5` | after Corollary 10 |
+| `codeE5_rank_distribution`: `codeE5` is supported on `(4, 4, 4, 1, 1)`, has dimension `6`, and has `1`, `57`, `6` members of rank `0`, `3`, `4` | Remark 8, rank distribution |
 
-All nine are proved in [`Solution.lean`](Solution.lean) with no `sorry` and no axioms beyond `propext`,
+All twelve are proved in [`Solution.lean`](Solution.lean) with no `sorry` and no axioms beyond `propext`,
 `Classical.choice` and `Quot.sound`. The differences between the Lean statement and the paper's
 wording (conventions, and the extra conditions on the conjecture, which only make its negation
 stronger) are listed in [`formalization.yaml`](formalization.yaml) under `fidelity.divergences`.
@@ -119,6 +134,10 @@ external solver and no extra axioms.
 | `Lemmas/Family.lean` | Corollary 10 by induction on `t`: `𝓔_(t+1)` is the row cone of `𝓔_t` with `b = 12`, up to a cast of the column index |
 | `Lemmas/Conjugate.lean` | Transposition: the bound and the code dimensions of a Ferrers diagram equal those of its transpose |
 | `Lemmas/Small.lean` | Remark 8: explicit codes for `(3, 3, 1, 1)` and `(4, 4, 4, 1, 1)`, each nonzero member with a nonzero `3 × 3` minor |
+| `Lemmas/RankCheck.lean`, `Lemmas/RankCert.lean` | The exact-rank checker (a set of independent rows that spans every row) and its soundness; the dimension and rank counts of a code from a full run |
+| `Lemmas/Cert/Rank.lean` | Exact-rank certificates for every codeword of `codeE` and `codeE5` (generated), checked with `decide +kernel` |
+| `Lemmas/FamilyCodes.lean` | The recursive codes: each step is a row-cone lift by a nonzero vector, so every nonzero rank goes up by exactly one |
+| `Lemmas/RankDist.lean` | The three rank distributions |
 
 The paper's rank-two filter is replaced by an equivalent test on functionals, and the 70 surviving
 kernels are reduced to 4 orbit representatives under the 900 left–right automorphisms of the
@@ -143,6 +162,17 @@ python3 scripts/fetch-arxiv.py 2608.08478v2  # fetch the arXiv source into .arxi
 python3 tools/gen_small_codes.py --check     # compare with Lemmas/Small.lean
 ```
 
+The exact-rank certificates of `Lemmas/Cert/Rank.lean` come from
+[`tools/gen_rank_certs.py`](tools/gen_rank_certs.py), from the same two inputs (the Section 6
+generators and the verification package's `(4, 4, 4, 1, 1)` code, so the arXiv source must be
+fetched first). For each codeword it gives a set of rows; Lean checks in the kernel that those
+rows are independent and span every row, and counts the ranks.
+
+```bash
+python3 tools/gen_rank_certs.py           # regenerate Lemmas/Cert/Rank.lean
+python3 tools/gen_rank_certs.py --check   # compare with the committed file
+```
+
 [`tools/upper-bound-spike/`](tools/upper-bound-spike/README.md) keeps the generators of the earlier
 feasibility test; they are not part of the proof.
 
@@ -159,7 +189,7 @@ lake build                         # builds and kernel-checks everything
 ./scripts/kernels-local.sh         # replays the proof through the external kernels NanoDa and con-ron
 ```
 
-`lake build` reports `sorry` only for the nine deliberate placeholders in `Challenge.lean`, which states
+`lake build` reports `sorry` only for the twelve deliberate placeholders in `Challenge.lean`, which states
 the theorems without proving them. CI runs the same build, the statement comparison and an external
 kernel replay on every push to `main`.
 
@@ -170,8 +200,8 @@ uses the submission form at https://submit.palomar-registry.org/.
 
 The second sentence of Corollary 11 (the choice of an irreducible pair) and the consequence for the
 puncturing–inclusion MRD conjecture, which rest on work of H. Beeloo-Sauerbier Couvée and A. Neri
-([arXiv:2604.27868](https://arxiv.org/abs/2604.27868)); the explicit rank distributions quoted in
-the paper; and minimality claims beyond Remark 8's two smaller diagrams.
+([arXiv:2604.27868](https://arxiv.org/abs/2604.27868)); and minimality claims beyond Remark 8's two
+smaller diagrams.
 
 ## Credits
 

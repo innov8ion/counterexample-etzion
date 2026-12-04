@@ -123,8 +123,13 @@ automation:
         itself; Opus 5.5 subagents proved the rank lemmas, the Etzion–Silberstein bound, the
         transposition lemmas and Remark 8 (with tools/gen_small_codes.py for its data); Fable
         5.2 ran two independent statement audits. No proof needed a retry on a stronger model.
+        Version 2, rank distributions (2026-12-04): Opus 5.5 ran a feasibility test, drafted the
+        statements, wrote the exact-rank checker, its certificate generator
+        (tools/gen_rank_certs.py) and the assembly; Opus 5.5 subagents proved the checker's
+        soundness and the induction for the recursive codes; Fable 5.2 ran the statement audit.
+        No proof needed a retry on a stronger model.
       cost:
-        wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to commit A (one agent session on 2026-12-03)"
+        wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to a first commit A (one agent session on 2026-12-03), then, for the rank distributions, a feasibility test of under an hour and about 1 hour from the owner's go-ahead to the final commit A (2026-12-04)"
         spend_usd: "not tracked"
         hardware: "local machine (Apple silicon laptop)"
       prompting_notes: "Owner-directed; stage gates and outward-facing actions confirmed by the owner."
@@ -132,10 +137,11 @@ automation:
       models: ["gpt-6.2-sol"]
       framework: "Codex CLI"
       tool_setup: >-
-        Version 2 only: a read-only, different-family statement audit (codex exec --sandbox
-        read-only) with the same audit prompt as the in-harness audit; it wrote no Lean.
+        Version 2 only: two read-only, different-family statement audits (codex exec --sandbox
+        read-only), each with the same audit prompt as the in-harness audit it accompanied (the
+        first version 2 statements, then the rank distributions); it wrote no Lean.
       cost:
-        wall_time: "under 15 minutes"
+        wall_time: "under 15 minutes for each of the two audits"
         spend_usd: "not tracked"
         hardware: "local machine (Apple silicon laptop)"
       prompting_notes: "Started by the Orchestrator at the owner's request."
