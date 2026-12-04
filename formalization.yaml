@@ -20,8 +20,11 @@ project:
     (4,4,4,1,1) attain their bounds (Remark 8); the rank distributions of the paper's explicit
     codes: 605, 1098 and 344 codewords of rank 3, 4 and 5 in the dimension-11 code on E, the same
     counts at ranks t + 3, t + 4 and t + 5 in the recursive codes on E_t, and 57 and 6 codewords
-    of rank 3 and 4 in the code on (4,4,4,1,1); and the failure over the binary field of the
-    instance n = 5, d = 3 of Couvée and Neri's puncturing–inclusion MRD conjecture (Section 6).
+    of rank 3 and 4 in the code on (4,4,4,1,1); the failure over the binary field of the
+    instance n = 5, d = 3 of Couvée and Neri's puncturing–inclusion MRD conjecture (Section 6);
+    and that the diagrams the paper calls irreducible are irreducible at distance 3: the family
+    E_n = (n-1, ..., n-1, 1, 1) for every n >= 4, which contains (3,3,1,1), (4,4,4,1,1) and E,
+    and the transposed diagram (6,4,4,4,4).
   authors:
     - "David I. Goldstick"
   license: "Apache-2.0"
@@ -61,7 +64,7 @@ sources:
     type: "article"
     location: "https://arxiv.org/abs/2604.27868v1"
     relationship: "background"
-    note: "Source of the notion of a reducible pair (Definitions 3.2 and 3.4) and of the puncturing-inclusion MRD conjecture (Conjecture 7.4), which the paper's Corollary 11 and Section 6 rely on; Challenge.lean restates the first as IsReducible and the instance n = 5, d = 3 of the second. Proved here as lemmas: Proposition 3.1, over any field, and the direction of Theorem 7.5 that the paper's Section 6 needs (from a pair as in the conjecture to a code on the diagram). Not formalized: Propositions 3.10 and 3.12, Corollary 3.13, Theorem 6.6 and the other direction of Theorem 7.5. This paper as a whole is not formalized."
+    note: "Source of the notion of a reducible pair (Definitions 3.2 and 3.4) and of the puncturing-inclusion MRD conjecture (Conjecture 7.4), which the paper's Corollary 11 and Section 6 rely on; Challenge.lean restates the first as IsReducible and the instance n = 5, d = 3 of the second. Proved here as lemmas: Proposition 3.1, over any field, and the direction of Theorem 7.5 that the paper's Section 6 needs (from a pair as in the conjecture to a code on the diagram). Its Section 6 defines the families E_n and F_n, and its Theorem 6.1 classifies the irreducible pairs at d = 3; of that classification, the irreducibility of (E_n, 3) for every n >= 4 and of (F_6, 3) is proved here, directly from the definition and not by the source's argument. Not formalized: Propositions 3.10 and 3.12, Corollary 3.13, Theorem 6.1 as a classification, Theorem 6.6 and the other direction of Theorem 7.5. This paper as a whole is not formalized."
     license: "unknown"
     author_endorsement: "n/a"
   - title: "Maximal Ferrers diagram codes: constructions and genericity considerations"
@@ -87,10 +90,11 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete for the paper's results, except that the diagrams the paper calls irreducible, a
-    notion and results of Couvée and Neri (arXiv:2604.27868v1), are not proved irreducible here.
-    The paper does so in three places: (F_6, 3) in Remark 7, E itself in the Introduction, and
-    "the irreducible family" E_n in Remark 8, which contains (3,3,1,1), (4,4,4,1,1) and E.
+    Complete for the paper's results. The diagrams the paper calls irreducible, a notion and
+    results of Couvée and Neri (arXiv:2604.27868v1), are proved irreducible at distance 3. The
+    paper does so in three places: (F_6, 3) in Remark 7, E itself in the Introduction, and
+    "the irreducible family" E_n in Remark 8, which contains (3,3,1,1), (4,4,4,1,1) and E; the
+    family is proved irreducible for every n >= 4.
     Version 1 (registered):
     Theorem 1 in full (E is a Ferrers diagram, its bound at distance 3 is 12, a binary code of
     dimension 11 exists, and every such code has dimension at most 11) and Corollary 6, that the
@@ -109,7 +113,11 @@ status:
     the bound 12); Remark 8 (the diagrams (3,3,1,1) and (4,4,4,1,1) attain their bounds over the
     binary field at distance 3); the sentence after the Corollary of Section 6, that the instance
     (n, d, F) = (5, 3, F_2) of Couvée and Neri's puncturing–inclusion MRD conjecture
-    (their Conjecture 7.4) fails; and the
+    (their Conjecture 7.4) fails; the irreducibility at distance 3 of the diagrams the paper
+    calls irreducible, namely of (E_n, 3) for every n >= 4, where E_n = (n-1, ..., n-1, 1, 1)
+    with n - 2 columns of height n - 1 (the Introduction's "irreducible diagram E_6" and
+    Remark 8's "irreducible family"), and of (F_6, 3), where F_6 = (6,4,4,4,4) is the transpose
+    of E (Remark 7); and the
     rank distributions of the paper's explicit codes, for the code of Section 6 on E
     (0^1 3^605 4^1098 5^344), for the recursively constructed codes after Corollary 10 on E_t
     (0^1 (t+3)^605 (t+4)^1098 (t+5)^344, for every t), and for the code of Remark 8 on
@@ -121,13 +129,18 @@ status:
     carried along an edge between diagrams that differ in one cell), over any field, and the
     direction of Theorem 7.5 that Section 6 needs (a pair of codes as in Conjecture 7.4 gives a
     bound-attaining code on the diagram, here E). Not formalized: their Propositions 3.10 and
-    3.12, Corollary 3.13, Theorem 6.6 and the other direction of Theorem 7.5. The paper proves
+    3.12, Corollary 3.13, Theorem 6.1 (the classification of the irreducible pairs at d = 3),
+    Theorem 6.6 and the other direction of Theorem 7.5. The paper proves
     the second sentence of Corollary 11 by citing Corollary 3.13; the proof here does not follow
-    that citation and is the formalization's own (fidelity.divergences, (31)). Not formalized
-    from the paper: the clause of Remark 7 that (F_6, 3) is irreducible, the Introduction's
-    description of E as an irreducible diagram, and Remark 8's description of the family E_n,
-    which contains (3,3,1,1), (4,4,4,1,1) and E, as "the irreducible family"; all three are
-    taken from Couvée and Neri.
+    that citation and is the formalization's own (fidelity.divergences, (31)). The paper takes
+    from Couvée and Neri that (F_6, 3) is irreducible (Remark 7), that E is an irreducible
+    diagram (Introduction) and that the E_n form "the irreducible family" (Remark 8). All three
+    are proved: diagramEn_irreducible, for (E_n, 3) with every n >= 4, and
+    conjugate_diagramE_irreducible, for (F_6, 3). The proofs are direct from the definition
+    IsReducible and do not use the classification, which is not formalized: that no pair at
+    d = 3 outside its four families is irreducible is not proved, and neither is the
+    irreducibility of its families A_n and G_n, or of F_n for n other than 6
+    (fidelity.divergences, (19)).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -162,9 +175,11 @@ automation:
         and wrote the proofs (the gluing lemma, Proposition 3.1 of Couvée and Neri, the descent
         to a diagram with no incoming edge, and the assembly); an Opus 5.5 subagent proved the
         two lemmas on diagrams padded with empty columns; Opus 5.5 ran the in-harness statement
-        audit.
+        audit. Version 2, the diagrams the paper calls irreducible (2026-12-04): Fable 5.2
+        drafted diagramEn and the two statements and wrote the proofs, first outside the
+        repository as a feasibility test; Opus 5.5 ran the in-harness statement audit.
       cost:
-        wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to a first commit A (one agent session on 2026-12-03), then, for the rank distributions, a feasibility test of under an hour and about 1 hour from the owner's go-ahead to a commit A, then a second Codex audit of under 5 minutes before a commit A; then, for the irreducible pair and the puncturing-inclusion instance, proof work outside the repository of under an hour as a feasibility test and about 1 hour from the owner's go-ahead to the final commit A (2026-12-04)"
+        wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to a first commit A (one agent session on 2026-12-03), then, for the rank distributions, a feasibility test of under an hour and about 1 hour from the owner's go-ahead to a commit A, then a second Codex audit of under 5 minutes before a commit A; then, for the irreducible pair and the puncturing-inclusion instance, proof work outside the repository of under an hour as a feasibility test and about 1 hour from the owner's go-ahead to a commit A; then, for the irreducibility of the paper's diagrams, about 1.5 hours from the owner's request to the final commit A, including a proof outside the repository as a feasibility test (2026-12-04)"
         spend_usd: "not tracked"
         hardware: "local machine (Apple silicon laptop)"
       prompting_notes: "Owner-directed; stage gates and outward-facing actions confirmed by the owner."
@@ -240,8 +255,24 @@ fidelity:
     the Introduction calls E "the irreducible diagram E_6" isolated by them; and Remark 8 calls
     E_n = (n-1, ..., n-1, 1, 1) "the irreducible family", which contains E_4 = (3,3,1,1),
     E_5 = (4,4,4,1,1) and E_6 = E. The bounds and optima of F_6, E, E_4 and E_5 are proved
-    (conjugate_diagramFamily_result at t = 0; main_result; smaller_diagrams_attain); that any of
-    these diagrams is irreducible is not proved here, although IsReducible could now state it.
+    (conjugate_diagramFamily_result at t = 0; main_result; smaller_diagrams_attain). Their
+    irreducibility is proved as well, in the last addition to version 2. diagramEn_irreducible
+    says that diagramEn 4, 5 and 6 are diagramE4, diagramE5 and diagramE, and that for every
+    n >= 4 the diagram E_n is a Ferrers diagram with n - 1 rows for which (E_n, 3) is not
+    reducible. conjugate_diagramE_irreducible says that the transpose of E has heights
+    (6,4,4,4,4), is a Ferrers diagram with 6 rows, and that (F_6, 3) is not reducible. The paper
+    takes these facts from arXiv:2604.27868v1, whose Theorem 6.1 says that (D, 3) is irreducible
+    exactly for D among A_n, G_n (n >= 3) and E_n, F_n (n >= 4). That classification is not
+    formalized. The two theorems are proved directly from IsReducible: for these diagrams all
+    three cuts equal the bound, every cell that can be removed lowers one cut, and every cell
+    that can be added leaves one cut unchanged. Stated here are only the pairs the paper names:
+    the whole family E_n, and F_n at n = 6; nothing is stated about A_n, G_n, the other F_n, or
+    the converse (that no other pair is irreducible at d = 3). diagramEn n is given by a formula
+    for every n (height n - 1 when j + 2 < n, and 1 otherwise); it is the family of the paper's
+    Remark 8 and of the source's Section 6, and the theorem uses it only for n >= 4, the range
+    of the classification. The row count n - 1 is a truncated subtraction, exact for n >= 4. The
+    source writes F_n with a last column of height 0; (6,4,4,4,4) has no empty column, as
+    IsFerrersDiagram requires.
     (20) In main_result, the three rank-distribution theorems and
     puncturingInclusion_instance_false (for both of its codes), Module.finrank (ZMod 2) C uses
     the ZMod-module structure found through AddSubgroupClass.instZModModule; the binary theorems
@@ -286,7 +317,7 @@ fidelity:
     conjecture is for every finite field and every 1 < d < n; only this one instance is stated,
     and no general definition of the conjecture is given. (29) Version 2, IsReducible. It
     restates Definitions 3.2 and 3.4 of arXiv:2604.27868v1 for column heights with no empty
-    column, as IsFerrersDiagram requires and as the one theorem that uses it supplies. The
+    column, as IsFerrersDiagram requires and as the three theorems that use it supply. The
     source's diagrams are finite sets of cells and a pair is reducible when some Ferrers diagram
     of any order, differing in one cell, has its edge pointing in; here the neighbour is given by
     heights: one height lowered by 1 (a removable cell, with the bound unchanged), one height
@@ -299,8 +330,8 @@ fidelity:
     nothing to any cut, so the bound is that of the diagram without it. The condition 0 < c j
     keeps the truncated subtraction c j - 1 from producing a neighbour equal to the diagram. For
     heights that have an empty column or are not nonincreasing, IsReducible is not claimed to
-    mean anything. The source's hypotheses "d a positive integer" hold in the theorem, where
-    d >= 3. (30) Version 2, the cuts in the source. Theorem 2.3 of arXiv:2604.27868v1 (the
+    mean anything. The source's hypothesis "d a positive integer" holds in the three theorems,
+    where d >= 3 or d = 3. (30) Version 2, the cuts in the source. Theorem 2.3 of arXiv:2604.27868v1 (the
     Etzion–Silberstein bound) displays the cut as the sum of max{0, c_i - d + j}. Its Remark 2.4
     (the number of cells left after deleting the first j columns and the first d - 1 - j rows)
     and its Example 2.5 ((5,4,4,1,1), d = 3, cuts 7, 6, 6) give
@@ -368,15 +399,36 @@ review:
     with no blocking fidelity issue; it corrected one cross-reference in status.scope, and its
     suggestions are the mention of the Introduction in (19) and of the separate existence of the
     two codes in (28). When it ran, the proofs of the two theorems were not yet in the
-    repository, as its prompt said. Challenge.lean is 333 lines, over the template's target of
-    300 and under Palomar's limit of 1,000; the owner accepted this, and audited text was not
+    repository, as its prompt said. Challenge.lean was then 333 lines, over the template's target
+    of 300 and under Palomar's limit of 1,000; the owner accepted this, and audited text was not
     trimmed to get under the target. Codex CLI with gpt-6.2-sol (high reasoning, per its log;
     its reply says "not reported"), a different family, read-only, was run once on this round,
     after the proofs and this metadata were committed (commit 4e4aa61), with the same prompt
     except one sentence saying that the proofs are written: PASS with no blocking fidelity issue
     and no new divergence; it recomputed the cuts of the source's example for (30). Following
-    its suggestion, the description in .zenodo.json now also names the Introduction's
-    description of E among what is not proved. The pin records these audits. These are audits by
+    its suggestion, the description in .zenodo.json then also named the Introduction's
+    description of E among what was not proved; that passage was replaced in the next round,
+    when the irreducibility was proved. Version 2, the diagrams the paper calls irreducible,
+    2026-12-04: one definition (diagramEn) and two theorems (diagramEn_irreducible,
+    conjugate_diagramE_irreducible) added, and one sentence of the header comment
+    (Challenge.lean now declares 22 definitions and 16 theorems; check-statements.sh compares 40
+    constants, these 38 and two that Lean generates for genFamily). The drafter was Fable 5.2
+    (claude-fable-5-2); the in-harness audit ran on another model, Opus 5.5 (claude-opus-5-5, as
+    its harness reported), a different model of the same family, in a fresh-context, read-only
+    Claude Code subagent given only the audit prompt (statement-auditor role, the audited files,
+    the paper's LaTeX source and that of arXiv:2604.27868v1). PASS for every definition and
+    theorem, with no blocking fidelity issue and no new divergence; it checked IsReducible
+    again against the source's addable and removable cells, and recomputed in exact arithmetic
+    that for n = 4, ..., 39 the three cuts of E_n at distance 3 are equal and no one-cell change
+    satisfies IsReducible, that for n = 2 and 3 one does (so n >= 4 is needed), and the same
+    for (6,4,4,4,4) with cuts 12, 12, 12. It asked for two sentences of these notes to be
+    brought up to date, which was done before the pin. Its two docstring suggestions (to give
+    the common value of the cuts, and to say next to the statement that the source's empty last
+    column of F_n is omitted) were not applied, so that the pinned text is the audited text;
+    the second is in (19). When it ran, the proofs of the two theorems were not yet in the
+    repository, as its prompt said. Challenge.lean is now 365 lines, over the template's target
+    of 300 and under Palomar's limit of 1,000; the owner accepted the longer file, and audited
+    text was not trimmed. The pin records these audits. These are audits by
     models, not peer review.
 
 alignment:
@@ -452,6 +504,16 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "For every d >= 3, an irreducible Ferrers-diagram pair whose bound is not attained over the binary field."
+    - source: "arXiv:2608.08478v2, Introduction (the irreducible diagram E_6) and Remark 8 (the irreducible family E_n); arXiv:2604.27868v1, Section 6 and Theorem 6.1"
+      lean: "CounterexampleEtzion.diagramEn_irreducible"
+      module: "Solution"
+      status: "proved"
+      note: "For every n >= 4, E_n is a Ferrers diagram and (E_n, 3) is irreducible; E_4, E_5 and E_6 are (3,3,1,1), (4,4,4,1,1) and E. Proved from the definition, not from the classification."
+    - source: "arXiv:2608.08478v2, Remark 7 (the irreducible pair (F_6, 3)); arXiv:2604.27868v1, Section 6 and Theorem 6.1"
+      lean: "CounterexampleEtzion.conjugate_diagramE_irreducible"
+      module: "Solution"
+      status: "proved"
+      note: "The transpose of E is (6,4,4,4,4), a Ferrers diagram, and (F_6, 3) is irreducible. Proved from the definition, not from the classification."
 
 acknowledgements: >-
   Lean 4 and Mathlib; the Palomar agent template; TheoremRadar for listing the paper.

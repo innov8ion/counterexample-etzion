@@ -1,6 +1,6 @@
 {
-  "challenge_sha256": "26d001bcbf9abfe65d82b70a22ff5b4465e47df9f0d9843b44c0e2e8ac86a52f",
-  "comparator_sha256": "f6a8ac446650317f60692024eb785ab5871a66d01147d654e4f221b6cdd8e006",
-  "auditor": "Opus 5.5 (claude-opus-5-5), fresh-context read-only Claude Code subagent, PASS; and Codex CLI gpt-6.2-sol, read-only, different family, run on 4e4aa61 after the proofs were committed, PASS; drafter Fable 5.2 (claude-fable-5-2); version 2 with the irreducible pair and the puncturing-inclusion instance, 2026-12-04. Earlier rounds, whose statements are unchanged: auditors Fable 5.2 and Codex CLI gpt-6.2-sol, drafter Opus 5.5",
-  "recorded_utc": "2026-12-04T22:13:53Z"
+  "challenge_sha256": "736bbd02c93d4ed0a69320aa0b9775c08a69632dbae35acaadc67d420a43942e",
+  "comparator_sha256": "e7805cab59b276adbffaf4d70e2cb717e82b56862ddf7fd4b6a544a46bbe34ca",
+  "auditor": "Opus 5.5 (claude-opus-5-5), fresh-context read-only Claude Code subagent, PASS; drafter Fable 5.2 (claude-fable-5-2); version 2 with the irreducibility of the diagrams the paper calls irreducible (diagramEn, diagramEn_irreducible, conjugate_diagramE_irreducible), 2026-12-04. Earlier rounds, whose statements are unchanged: the irreducible pair and the puncturing-inclusion instance, auditors Opus 5.5 and Codex CLI gpt-6.2-sol (on 4e4aa61), drafter Fable 5.2; before that, auditors Fable 5.2 and Codex CLI gpt-6.2-sol, drafter Opus 5.5",
+  "recorded_utc": "2026-12-04T23:17:49Z"
 }

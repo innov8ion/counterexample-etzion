@@ -10,6 +10,7 @@ public import CounterexampleEtzion.Lemmas.Small
 public import CounterexampleEtzion.Lemmas.RankDist
 public import CounterexampleEtzion.Lemmas.Puncture
 public import CounterexampleEtzion.Lemmas.Irreducible
+public import CounterexampleEtzion.Lemmas.IrreducibleFamily
 
 public section
 
@@ -197,5 +198,23 @@ theorem isReducible_satisfiable :
     have h2 : esBound (Function.update ![3, 3, 3, 3] 0 (![3, 3, 3, 3] 0 + 1)) 3 = 5 :=
       le_antisymm ((ciInf_le (OrderBot.bddBelow _) 0).trans (by decide)) (le_ciInf (by decide))
     rw [h1, h2]
+
+/-- The family `E_n`, `n ≥ 4`: it contains `(3, 3, 1, 1)`, `(4, 4, 4, 1, 1)` and `E`, and every
+`(E_n, 3)` is irreducible (Introduction and Remark 8). -/
+theorem irreducible_family :
+    diagramEn 4 = diagramE4 ∧ diagramEn 5 = diagramE5 ∧ diagramEn 6 = diagramE ∧
+    ∀ n, 4 ≤ n → IsFerrersDiagram (n - 1) (diagramEn n) ∧ ¬ IsReducible (diagramEn n) 3 := by
+  refine ⟨diagramEn_four, diagramEn_five, diagramEn_six, fun n hn => ?_⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+  exact ⟨isFerrersDiagram_diagramEn m, not_isReducible_diagramEn m⟩
+
+/-- The transposed diagram `(6, 4, 4, 4, 4)` of `E`: the pair with distance `3` is irreducible
+(Remark 7). -/
+theorem irreducible_transpose :
+    conjugateDiagram 5 diagramE = ![6, 4, 4, 4, 4] ∧
+    IsFerrersDiagram 6 (conjugateDiagram 5 diagramE) ∧
+    ¬ IsReducible (conjugateDiagram 5 diagramE) 3 := by
+  rw [conjugateDiagram_diagramE]
+  exact ⟨rfl, isFerrersDiagram_transpose, not_isReducible_transpose⟩
 
 end CounterexampleEtzion

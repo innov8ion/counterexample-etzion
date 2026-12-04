@@ -178,4 +178,10 @@ def IsReducible {n : ℕ} (c : Fin n → ℕ) (d : ℕ) : Prop :=
   (Antitone (Fin.snoc c 1 : Fin (n + 1) → ℕ) ∧
       esBound (Fin.snoc c 1 : Fin (n + 1) → ℕ) d = esBound c d + 1)
 
+/-- The family `E_n = (n - 1, …, n - 1, 1, 1)` of arXiv:2608.08478v2, Remark 8, and of Couvée and
+Neri (arXiv:2604.27868v1, Section 6): `n` columns, the first `n - 2` of height `n - 1` and the
+last two of height `1`. Column `j` (counted from `0`) has height `n - 1` when `j + 2 < n` and
+height `1` otherwise. Couvée and Neri's classification lists this family for `n ≥ 4`. -/
+def diagramEn (n : ℕ) : Fin n → ℕ := fun j => if (j : ℕ) + 2 < n then n - 1 else 1
+
 end CounterexampleEtzion

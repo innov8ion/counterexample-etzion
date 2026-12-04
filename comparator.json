@@ -15,7 +15,9 @@
     "CounterexampleEtzion.codeFamily_rank_distribution",
     "CounterexampleEtzion.codeE5_rank_distribution",
     "CounterexampleEtzion.puncturingInclusion_instance_false",
-    "CounterexampleEtzion.esBound_not_attained_irreducible"
+    "CounterexampleEtzion.esBound_not_attained_irreducible",
+    "CounterexampleEtzion.diagramEn_irreducible",
+    "CounterexampleEtzion.conjugate_diagramE_irreducible"
   ],
   "definition_names": [],
   "permitted_axioms": [

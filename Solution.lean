@@ -213,4 +213,28 @@ theorem esBound_not_attained_irreducible (d : ℕ) (hd : 3 ≤ d) :
       ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d :=
   not_attained_irreducible d hd
 
+/-- **arXiv:2608.08478v2, Introduction ("the irreducible diagram `E_6`") and Remark 8 ("the
+irreducible family `E_n`").** The family `diagramEn` contains the paper's three diagrams
+`E_4 = (3, 3, 1, 1)`, `E_5 = (4, 4, 4, 1, 1)` and `E_6 = E = (5, 5, 5, 5, 1, 1)`, and for every
+`n ≥ 4` the diagram `E_n` is a Ferrers diagram with `n - 1` rows such that the pair `(E_n, 3)` is
+not reducible. This is the part of Couvée and Neri's classification at `d = 3`
+(arXiv:2604.27868v1, Theorem 6.1) that says the pairs `(E_n, 3)`, `n ≥ 4`, are irreducible. The
+classification is not formalized: the proof here is direct from `IsReducible`. -/
+theorem diagramEn_irreducible :
+    diagramEn 4 = diagramE4 ∧ diagramEn 5 = diagramE5 ∧ diagramEn 6 = diagramE ∧
+    ∀ n, 4 ≤ n → IsFerrersDiagram (n - 1) (diagramEn n) ∧ ¬ IsReducible (diagramEn n) 3 :=
+  irreducible_family
+
+/-- **arXiv:2608.08478v2, Remark 7 ("the irreducible pair `(F_6, 3)`").** The transposed diagram
+`F_6 = Eᵀ` has column heights `(6, 4, 4, 4, 4)`, it is a Ferrers diagram with `6` rows, and the
+pair `(F_6, 3)` is not reducible. In Couvée and Neri's classification at `d = 3`
+(arXiv:2604.27868v1, Theorem 6.1) this is the member `n = 6` of the family `F_n` of transposes of
+the `E_n`, written there with a last column of height `0`. The classification is not formalized:
+the proof here is direct from `IsReducible`. Of the family `F_n`, only `n = 6` is stated. -/
+theorem conjugate_diagramE_irreducible :
+    conjugateDiagram 5 diagramE = ![6, 4, 4, 4, 4] ∧
+    IsFerrersDiagram 6 (conjugateDiagram 5 diagramE) ∧
+    ¬ IsReducible (conjugateDiagram 5 diagramE) 3 :=
+  irreducible_transpose
+
 end CounterexampleEtzion

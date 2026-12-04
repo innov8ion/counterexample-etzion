@@ -16,7 +16,9 @@ Proposition 9 (row-cone propagation), Corollaries 10 and 11,
 Remarks 7 and 8, the rank distributions of the explicit codes of Section 6, after
 Corollary 10 and of Remark 8, the second sentence of Corollary 11 (an irreducible pair, in the
 sense of Couvée and Neri, arXiv:2604.27868v1), and the failure of the `(5, 3, 𝔽₂)` instance of
-their puncturing–inclusion MRD conjecture (Section 6).
+their puncturing–inclusion MRD conjecture (Section 6). Last, the diagrams the paper calls
+irreducible are irreducible at distance `3`: the family `E_n` for `n ≥ 4` (Introduction and
+Remark 8) and the transposed diagram `(6, 4, 4, 4, 4)` (Remark 7).
 
 Conventions (paper, Section 2): a Ferrers diagram is given by its column heights `c`; dots are
 top-aligned and heights are nonincreasing from left to right, so position `(i, j)` (rows and
@@ -188,6 +190,12 @@ def IsReducible {n : ℕ} (c : Fin n → ℕ) (d : ℕ) : Prop :=
   (Antitone (Fin.snoc c 1 : Fin (n + 1) → ℕ) ∧
       esBound (Fin.snoc c 1 : Fin (n + 1) → ℕ) d = esBound c d + 1)
 
+/-- The family `E_n = (n - 1, …, n - 1, 1, 1)` of arXiv:2608.08478v2, Remark 8, and of Couvée and
+Neri (arXiv:2604.27868v1, Section 6): `n` columns, the first `n - 2` of height `n - 1` and the
+last two of height `1`. Column `j` (counted from `0`) has height `n - 1` when `j + 2 < n` and
+height `1` otherwise. Couvée and Neri's classification lists this family for `n ≥ 4`. -/
+def diagramEn (n : ℕ) : Fin n → ℕ := fun j => if (j : ℕ) + 2 < n then n - 1 else 1
+
 /-- **arXiv:2608.08478v2, Theorem 1 and its Corollary.** For the Ferrers diagram
 `E = (5, 5, 5, 5, 1, 1)` and minimum rank distance `3` over `𝔽₂`: `E` is a Ferrers diagram,
 its Etzion–Silberstein bound is `12`, some binary linear code supported on `E` with minimum
@@ -328,6 +336,30 @@ follow the paper's citation of Couvée and Neri's Corollary 3.13; see `formaliza
 theorem esBound_not_attained_irreducible (d : ℕ) (hd : 3 ≤ d) :
     ∃ (m n : ℕ) (c : Fin n → ℕ), IsFerrersDiagram m c ∧ ¬ IsReducible c d ∧
       ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d := by
+  sorry
+
+/-- **arXiv:2608.08478v2, Introduction ("the irreducible diagram `E_6`") and Remark 8 ("the
+irreducible family `E_n`").** The family `diagramEn` contains the paper's three diagrams
+`E_4 = (3, 3, 1, 1)`, `E_5 = (4, 4, 4, 1, 1)` and `E_6 = E = (5, 5, 5, 5, 1, 1)`, and for every
+`n ≥ 4` the diagram `E_n` is a Ferrers diagram with `n - 1` rows such that the pair `(E_n, 3)` is
+not reducible. This is the part of Couvée and Neri's classification at `d = 3`
+(arXiv:2604.27868v1, Theorem 6.1) that says the pairs `(E_n, 3)`, `n ≥ 4`, are irreducible. The
+classification is not formalized: the proof here is direct from `IsReducible`. -/
+theorem diagramEn_irreducible :
+    diagramEn 4 = diagramE4 ∧ diagramEn 5 = diagramE5 ∧ diagramEn 6 = diagramE ∧
+    ∀ n, 4 ≤ n → IsFerrersDiagram (n - 1) (diagramEn n) ∧ ¬ IsReducible (diagramEn n) 3 := by
+  sorry
+
+/-- **arXiv:2608.08478v2, Remark 7 ("the irreducible pair `(F_6, 3)`").** The transposed diagram
+`F_6 = Eᵀ` has column heights `(6, 4, 4, 4, 4)`, it is a Ferrers diagram with `6` rows, and the
+pair `(F_6, 3)` is not reducible. In Couvée and Neri's classification at `d = 3`
+(arXiv:2604.27868v1, Theorem 6.1) this is the member `n = 6` of the family `F_n` of transposes of
+the `E_n`, written there with a last column of height `0`. The classification is not formalized:
+the proof here is direct from `IsReducible`. Of the family `F_n`, only `n = 6` is stated. -/
+theorem conjugate_diagramE_irreducible :
+    conjugateDiagram 5 diagramE = ![6, 4, 4, 4, 4] ∧
+    IsFerrersDiagram 6 (conjugateDiagram 5 diagramE) ∧
+    ¬ IsReducible (conjugateDiagram 5 diagramE) 3 := by
   sorry
 
 end CounterexampleEtzion
