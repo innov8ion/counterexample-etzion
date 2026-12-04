@@ -1,6 +1,6 @@
 {
-  "challenge_sha256": "a49e97c9b567ae94c35d5f67869bd3e5bdc431cab6e52156227655e7e30a4f28",
-  "comparator_sha256": "e5b6c52465188f0bf5d167629e74d4936e2471c61fdf37a04151da6f10d4206d",
-  "auditor": "Fable 5.2 (claude-fable-5-2), fresh-context read-only Claude Code subagent, same family as drafter (Opus 5.5); PASS 2026-11-30",
-  "recorded_utc": "2026-12-01T01:39:30Z"
+  "challenge_sha256": "296f6c1f54b512210c56ce17cf5c766a37eda302038d8338ef7064290756cf9c",
+  "comparator_sha256": "f53a79ea22920d5fb3d3ed80528eb71857c45333007eb458eddf82ae92ac72ae",
+  "auditor": "Fable 5.2 (claude-fable-5-2), fresh-context read-only Claude Code subagent; drafter Opus 5.5 (claude-opus-5-5), same family; version 2 statement PASS 2026-12-03",
+  "recorded_utc": "2026-12-04T01:03:00Z"
 }

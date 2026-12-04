@@ -1,8 +1,22 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Solution",
-  "theorem_names": ["CounterexampleEtzion.main_result", "CounterexampleEtzion.etzionSilberstein_false"],
+  "theorem_names": [
+    "CounterexampleEtzion.main_result",
+    "CounterexampleEtzion.etzionSilberstein_false",
+    "CounterexampleEtzion.finrank_le_esBound",
+    "CounterexampleEtzion.rowCone_esBound",
+    "CounterexampleEtzion.rowCone_isGreatest_iff",
+    "CounterexampleEtzion.diagramFamily_result",
+    "CounterexampleEtzion.conjugate_diagramFamily_result",
+    "CounterexampleEtzion.esBound_not_attained_every_distance",
+    "CounterexampleEtzion.smaller_diagrams_attain"
+  ],
   "definition_names": [],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
   "enable_nanoda": true
 }

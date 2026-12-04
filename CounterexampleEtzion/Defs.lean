@@ -61,4 +61,38 @@ def EtzionSilbersteinConjecture : Prop :=
 /-- The `5 × 6` Ferrers diagram `E = E₆` with column heights `(5, 5, 5, 5, 1, 1)`. -/
 def diagramE : Fin 6 → ℕ := ![5, 5, 5, 5, 1, 1]
 
+/-- The row cone `𝖱(𝒟)` of arXiv:2608.08478v2, Proposition 9: for column heights
+`c = (c₁, …, cₙ)` and `b : ℕ`, the column heights `(c₁ + 1, …, cₙ + 1, 1, …, 1)` with `b`
+trailing ones. It places one new row above the diagram and then appends `b` one-dot columns. -/
+def rowCone {n : ℕ} (c : Fin n → ℕ) (b : ℕ) : Fin (n + b) → ℕ :=
+  Fin.append (fun j => c j + 1) (fun _ : Fin b => 1)
+
+/-- The dimensions of the linear codes over `F` of `m × n` matrices supported on the diagram
+with column heights `c` and with minimum rank distance at least `d`. The paper's optimum
+`κ_F(𝒟, d)` (arXiv:2608.08478v2, Section 7) is the greatest element of this set, so
+`IsGreatest (codeDimensions F m c d) a` says that `κ_F(𝒟, d) = a`. -/
+def codeDimensions (F : Type*) [Field F] (m : ℕ) {n : ℕ} (c : Fin n → ℕ) (d : ℕ) : Set ℕ :=
+  {k | ∃ C : Submodule F (Matrix (Fin m) (Fin n) F),
+    (∀ M ∈ C, SupportedOn c M) ∧ MinRankAtLeast C d ∧ Module.finrank F C = k}
+
+/-- The diagram `𝓔_t` of arXiv:2608.08478v2, Corollary 10, with `t + 5` rows and `6 + 12 t`
+columns: four columns of height `t + 5`, two of height `t + 1`, then twelve columns of each
+height `t, t - 1, …, 1` (none when `t = 0`). Column `j ≥ 6` lies in the block of height
+`t - (j - 6) / 12`; that subtraction never truncates, since `(j - 6) / 12 ≤ t - 1` there. -/
+def diagramFamily (t : ℕ) : Fin (6 + 12 * t) → ℕ := fun j =>
+  if (j : ℕ) < 4 then t + 5 else if (j : ℕ) < 6 then t + 1 else t - ((j : ℕ) - 6) / 12
+
+/-- The transposed (conjugate) diagram: for a diagram with `m` rows and column heights `c`,
+the diagram whose column `i` (for `i < m`) has height the number of dots in row `i`, that is,
+the number of columns `j` with `i < c j`. Matrix transposition maps matrices supported on `c`
+to matrices supported on it. -/
+def conjugateDiagram {n : ℕ} (m : ℕ) (c : Fin n → ℕ) : Fin m → ℕ := fun i =>
+  (Finset.univ.filter fun j : Fin n => (i : ℕ) < c j).card
+
+/-- The diagram `E₄ = (3, 3, 1, 1)` of arXiv:2608.08478v2, Remark 8. -/
+def diagramE4 : Fin 4 → ℕ := ![3, 3, 1, 1]
+
+/-- The diagram `E₅ = (4, 4, 4, 1, 1)` of arXiv:2608.08478v2, Remark 8. -/
+def diagramE5 : Fin 5 → ℕ := ![4, 4, 4, 1, 1]
+
 end CounterexampleEtzion

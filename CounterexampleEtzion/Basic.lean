@@ -78,4 +78,18 @@ theorem conjecture_hypotheses_satisfiable :
     ∃ (m n : ℕ) (c : Fin n → ℕ) (d : ℕ), IsFerrersDiagram m c ∧ 1 ≤ d :=
   ⟨5, 6, diagramE, 3, isFerrersDiagram_diagramE, by norm_num⟩
 
+/-- Non-vacuity of `finrank_le_esBound`'s hypotheses: they hold for `(𝔽₂, E, 3)`, with the
+code of `lower_bound`, of dimension `11`. -/
+theorem finrank_le_esBound_hypotheses_satisfiable :
+    ∃ C : Submodule (ZMod 2) (Matrix (Fin 5) (Fin 6) (ZMod 2)),
+      1 ≤ 3 ∧ (∀ M ∈ C, SupportedOn diagramE M) ∧ MinRankAtLeast C 3 := by
+  obtain ⟨C, hsupp, hrank, _⟩ := lower_bound
+  exact ⟨C, by norm_num, hsupp, hrank⟩
+
+/-- Non-vacuity of the hypotheses of `rowCone_esBound` and `rowCone_isGreatest_iff`
+(`1 ≤ d`, `b = esBound c d`, `0 < b`): they hold for `E`, `d = 3`, `b = 12`. -/
+theorem rowCone_hypotheses_satisfiable :
+    ∃ (n : ℕ) (c : Fin n → ℕ) (d b : ℕ), 1 ≤ d ∧ b = esBound c d ∧ 0 < b :=
+  ⟨6, diagramE, 3, 12, by norm_num, esBound_diagramE.symm, by norm_num⟩
+
 end CounterexampleEtzion
