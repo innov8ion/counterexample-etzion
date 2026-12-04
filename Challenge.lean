@@ -12,8 +12,9 @@ public import Mathlib.Data.Fin.VecNotation
 
 Formal statement of arXiv:2608.08478v2 (J. Prajapati): Theorem 1 and Corollary 6 (version 1
 of this formalization), and, added in version 2, the Etzion–Silberstein bound the paper cites,
-Proposition 9 (row-cone propagation), Corollaries 10 and 11 (the first sentence), and
-Remarks 7 and 8.
+Proposition 9 (row-cone propagation), Corollaries 10 and 11 (the first sentence),
+Remarks 7 and 8, and the rank distributions of the explicit codes of Section 6, after
+Corollary 10 and of Remark 8.
 
 Conventions (paper, Section 2): a Ferrers diagram is given by its column heights `c`; dots are
 top-aligned and heights are nonincreasing from left to right, so position `(i, j)` (rows and
@@ -102,6 +103,67 @@ def diagramE4 : Fin 4 → ℕ := ![3, 3, 1, 1]
 /-- The diagram `E₅ = (4, 4, 4, 1, 1)` of arXiv:2608.08478v2, Remark 8. -/
 def diagramE5 : Fin 5 → ℕ := ![4, 4, 4, 1, 1]
 
+/-- The number of matrices of rank `k` in the code `C`. The paper writes a rank distribution as
+`0^(a_0) 3^(a_3) 4^(a_4) …`, meaning `rankCount C k = a_k` for the ranks listed and `0` for every
+other rank. -/
+noncomputable def rankCount {F : Type*} [Field F] {m n : ℕ}
+    (C : Submodule F (Matrix (Fin m) (Fin n) F)) (k : ℕ) : ℕ :=
+  Nat.card {M : Matrix (Fin m) (Fin n) F // M ∈ C ∧ M.rank = k}
+
+/-- The eleven generators of the dimension-`11` code of arXiv:2608.08478v2, Section 6. The paper
+displays each by its six columns as five-bit integers, with the top entry in bit zero; here each
+is the corresponding `5 × 6` matrix over `𝔽₂`, rows and columns indexed from `0`. -/
+def genE : Fin 11 → Matrix (Fin 5) (Fin 6) (ZMod 2) :=
+  ![!![1, 0, 0, 1, 0, 0; 0, 0, 0, 0, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 1, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0],
+    !![0, 0, 1, 0, 0, 0; 0, 0, 0, 1, 0, 0; 1, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 0, 0, 0, 0; 1, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 0, 0, 0, 0; 1, 0, 1, 1, 0, 0],
+    !![0, 1, 0, 0, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 0, 1, 0, 0, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 1, 0, 1, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 1, 1, 0, 0],
+    !![0, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 1, 0, 1, 0, 0; 0, 0, 1, 1, 0, 0],
+    !![0, 0, 1, 1, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 1, 0, 0, 0; 0, 1, 0, 1, 0, 0],
+    !![0, 0, 1, 0, 0, 1; 0, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 0, 0, 0, 0]]
+
+/-- The dimension-`11` code of arXiv:2608.08478v2, Section 6: the span of `genE`. -/
+noncomputable def codeE : Submodule (ZMod 2) (Matrix (Fin 5) (Fin 6) (ZMod 2)) :=
+  Submodule.span (ZMod 2) (Set.range genE)
+
+/-- The recursively constructed basis of arXiv:2608.08478v2, after Corollary 10, for the
+diagrams `𝓔_t`: `M_i^(0)` is `genE i`, and `M_i^(t+1)` is the block matrix
+`[[0, e_i], [M_i^(t), 0]]`. Its new top row (row `0`) is zero in the `6 + 12 t` old columns and
+is the standard vector `e_i` of `𝔽₂^12` in the twelve new columns, which come after the old
+ones, as in `rowCone`; the rows below hold `M_i^(t)` in the old columns and zeros in the new
+ones. With `i < 11`, `e_i` is one of the first eleven standard vectors, as in the paper. -/
+def genFamily : (t : ℕ) → Fin 11 → Matrix (Fin (t + 5)) (Fin (6 + 12 * t)) (ZMod 2)
+  | 0, i => genE i
+  | t + 1, i => Matrix.of fun r c =>
+      Fin.cases (if (c : ℕ) = 6 + 12 * t + i then 1 else 0)
+        (fun r' => if h : (c : ℕ) < 6 + 12 * t then genFamily t i r' ⟨c, h⟩ else 0) r
+
+/-- The code of arXiv:2608.08478v2, after Corollary 10, at stage `t`: the span of
+`genFamily t`. At `t = 0` it is `codeE`. -/
+noncomputable def codeFamily (t : ℕ) :
+    Submodule (ZMod 2) (Matrix (Fin (t + 5)) (Fin (6 + 12 * t)) (ZMod 2)) :=
+  Submodule.span (ZMod 2) (Set.range (genFamily t))
+
+/-- The six generators of the `[E₅, 6, 3]₂` code of arXiv:2608.08478v2, Remark 8, which the
+paper includes with its verification package (`anc/e5_dim6_certificate.json` in the arXiv
+source, field `basis_column_masks`, where bit `r` of a column mask is row `r` and bit `0` is
+the top row); here each is the corresponding `4 × 5` matrix over `𝔽₂`. -/
+def genE5 : Fin 6 → Matrix (Fin 4) (Fin 5) (ZMod 2) :=
+  ![!![1, 0, 0, 0, 0; 1, 1, 0, 0, 0; 0, 0, 0, 0, 0; 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0; 0, 0, 1, 0, 0; 0, 0, 0, 0, 0; 0, 1, 0, 0, 0],
+    !![0, 0, 0, 1, 1; 0, 1, 0, 0, 0; 0, 0, 0, 0, 0; 1, 0, 0, 0, 0],
+    !![1, 0, 0, 1, 0; 0, 1, 1, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 0, 0],
+    !![1, 1, 0, 0, 1; 1, 1, 0, 0, 0; 0, 1, 0, 0, 0; 0, 0, 0, 0, 0],
+    !![1, 1, 1, 0, 0; 0, 0, 1, 0, 0; 1, 0, 0, 0, 0; 0, 0, 0, 0, 0]]
+
+/-- The `[E₅, 6, 3]₂` code of arXiv:2608.08478v2, Remark 8: the span of `genE5`. -/
+noncomputable def codeE5 : Submodule (ZMod 2) (Matrix (Fin 4) (Fin 5) (ZMod 2)) :=
+  Submodule.span (ZMod 2) (Set.range genE5)
+
 /-- **arXiv:2608.08478v2, Theorem 1 and its Corollary.** For the Ferrers diagram
 `E = (5, 5, 5, 5, 1, 1)` and minimum rank distance `3` over `𝔽₂`: `E` is a Ferrers diagram,
 its Etzion–Silberstein bound is `12`, some binary linear code supported on `E` with minimum
@@ -185,6 +247,34 @@ theorem smaller_diagrams_attain :
     IsFerrersDiagram 3 diagramE4 ∧ IsFerrersDiagram 4 diagramE5 ∧
     esBound diagramE4 3 = 2 ∧ IsGreatest (codeDimensions (ZMod 2) 3 diagramE4 3) 2 ∧
     esBound diagramE5 3 = 6 ∧ IsGreatest (codeDimensions (ZMod 2) 4 diagramE5 3) 6 := by
+  sorry
+
+/-- **arXiv:2608.08478v2, Section 6, the rank distribution `0^1 3^605 4^1098 5^344`.** The code
+`codeE` is supported on `E`, has dimension `11`, and has `1`, `605`, `1098` and `344` members of
+rank `0`, `3`, `4` and `5`. These add up to `2^11`, so no other rank occurs. -/
+theorem codeE_rank_distribution :
+    (∀ M ∈ codeE, SupportedOn diagramE M) ∧ Module.finrank (ZMod 2) codeE = 11 ∧
+      rankCount codeE 0 = 1 ∧ rankCount codeE 3 = 605 ∧ rankCount codeE 4 = 1098 ∧
+      rankCount codeE 5 = 344 := by
+  sorry
+
+/-- **arXiv:2608.08478v2, after Corollary 10, the rank distribution
+`0^1 (3+t)^605 (4+t)^1098 (5+t)^344`.** For every `t ≥ 0`, the code `codeFamily t` is supported
+on `𝓔_t`, has dimension `11`, and has `1`, `605`, `1098` and `344` members of rank `0`, `t + 3`,
+`t + 4` and `t + 5`. These add up to `2^11`, so no other rank occurs. -/
+theorem codeFamily_rank_distribution (t : ℕ) :
+    (∀ M ∈ codeFamily t, SupportedOn (diagramFamily t) M) ∧
+      Module.finrank (ZMod 2) (codeFamily t) = 11 ∧
+      rankCount (codeFamily t) 0 = 1 ∧ rankCount (codeFamily t) (t + 3) = 605 ∧
+      rankCount (codeFamily t) (t + 4) = 1098 ∧ rankCount (codeFamily t) (t + 5) = 344 := by
+  sorry
+
+/-- **arXiv:2608.08478v2, Remark 8, the rank distribution `0^1 3^57 4^6`.** The code `codeE5`
+is supported on `E₅`, has dimension `6`, and has `1`, `57` and `6` members of rank `0`, `3` and
+`4`. These add up to `2^6`, so no other rank occurs. -/
+theorem codeE5_rank_distribution :
+    (∀ M ∈ codeE5, SupportedOn diagramE5 M) ∧ Module.finrank (ZMod 2) codeE5 = 6 ∧
+      rankCount codeE5 0 = 1 ∧ rankCount codeE5 3 = 57 ∧ rankCount codeE5 4 = 6 := by
   sorry
 
 end CounterexampleEtzion

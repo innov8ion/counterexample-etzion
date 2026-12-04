@@ -95,4 +95,65 @@ def diagramE4 : Fin 4 → ℕ := ![3, 3, 1, 1]
 /-- The diagram `E₅ = (4, 4, 4, 1, 1)` of arXiv:2608.08478v2, Remark 8. -/
 def diagramE5 : Fin 5 → ℕ := ![4, 4, 4, 1, 1]
 
+/-- The number of matrices of rank `k` in the code `C`. The paper writes a rank distribution as
+`0^(a_0) 3^(a_3) 4^(a_4) …`, meaning `rankCount C k = a_k` for the ranks listed and `0` for every
+other rank. -/
+noncomputable def rankCount {F : Type*} [Field F] {m n : ℕ}
+    (C : Submodule F (Matrix (Fin m) (Fin n) F)) (k : ℕ) : ℕ :=
+  Nat.card {M : Matrix (Fin m) (Fin n) F // M ∈ C ∧ M.rank = k}
+
+/-- The eleven generators of the dimension-`11` code of arXiv:2608.08478v2, Section 6. The paper
+displays each by its six columns as five-bit integers, with the top entry in bit zero; here each
+is the corresponding `5 × 6` matrix over `𝔽₂`, rows and columns indexed from `0`. -/
+def genE : Fin 11 → Matrix (Fin 5) (Fin 6) (ZMod 2) :=
+  ![!![1, 0, 0, 1, 0, 0; 0, 0, 0, 0, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 1, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0],
+    !![0, 0, 1, 0, 0, 0; 0, 0, 0, 1, 0, 0; 1, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 0, 0, 0, 0; 1, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 0, 0, 0, 0; 1, 0, 1, 1, 0, 0],
+    !![0, 1, 0, 0, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 0, 1, 0, 0, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 1, 0, 1, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 1, 1, 0, 0],
+    !![0, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 1, 0, 1, 0, 0; 0, 0, 1, 1, 0, 0],
+    !![0, 0, 1, 1, 0, 0; 0, 0, 1, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 1, 0, 0, 0; 0, 1, 0, 1, 0, 0],
+    !![0, 0, 1, 0, 0, 1; 0, 0, 1, 1, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 0, 0, 0, 0]]
+
+/-- The dimension-`11` code of arXiv:2608.08478v2, Section 6: the span of `genE`. -/
+noncomputable def codeE : Submodule (ZMod 2) (Matrix (Fin 5) (Fin 6) (ZMod 2)) :=
+  Submodule.span (ZMod 2) (Set.range genE)
+
+/-- The recursively constructed basis of arXiv:2608.08478v2, after Corollary 10, for the
+diagrams `𝓔_t`: `M_i^(0)` is `genE i`, and `M_i^(t+1)` is the block matrix
+`[[0, e_i], [M_i^(t), 0]]`. Its new top row (row `0`) is zero in the `6 + 12 t` old columns and
+is the standard vector `e_i` of `𝔽₂^12` in the twelve new columns, which come after the old
+ones, as in `rowCone`; the rows below hold `M_i^(t)` in the old columns and zeros in the new
+ones. With `i < 11`, `e_i` is one of the first eleven standard vectors, as in the paper. -/
+def genFamily : (t : ℕ) → Fin 11 → Matrix (Fin (t + 5)) (Fin (6 + 12 * t)) (ZMod 2)
+  | 0, i => genE i
+  | t + 1, i => Matrix.of fun r c =>
+      Fin.cases (if (c : ℕ) = 6 + 12 * t + i then 1 else 0)
+        (fun r' => if h : (c : ℕ) < 6 + 12 * t then genFamily t i r' ⟨c, h⟩ else 0) r
+
+/-- The code of arXiv:2608.08478v2, after Corollary 10, at stage `t`: the span of
+`genFamily t`. At `t = 0` it is `codeE`. -/
+noncomputable def codeFamily (t : ℕ) :
+    Submodule (ZMod 2) (Matrix (Fin (t + 5)) (Fin (6 + 12 * t)) (ZMod 2)) :=
+  Submodule.span (ZMod 2) (Set.range (genFamily t))
+
+/-- The six generators of the `[E₅, 6, 3]₂` code of arXiv:2608.08478v2, Remark 8, which the
+paper includes with its verification package (`anc/e5_dim6_certificate.json` in the arXiv
+source, field `basis_column_masks`, where bit `r` of a column mask is row `r` and bit `0` is
+the top row); here each is the corresponding `4 × 5` matrix over `𝔽₂`. -/
+def genE5 : Fin 6 → Matrix (Fin 4) (Fin 5) (ZMod 2) :=
+  ![!![1, 0, 0, 0, 0; 1, 1, 0, 0, 0; 0, 0, 0, 0, 0; 0, 0, 1, 0, 0],
+    !![0, 0, 0, 1, 0; 0, 0, 1, 0, 0; 0, 0, 0, 0, 0; 0, 1, 0, 0, 0],
+    !![0, 0, 0, 1, 1; 0, 1, 0, 0, 0; 0, 0, 0, 0, 0; 1, 0, 0, 0, 0],
+    !![1, 0, 0, 1, 0; 0, 1, 1, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 0, 0],
+    !![1, 1, 0, 0, 1; 1, 1, 0, 0, 0; 0, 1, 0, 0, 0; 0, 0, 0, 0, 0],
+    !![1, 1, 1, 0, 0; 0, 0, 1, 0, 0; 1, 0, 0, 0, 0; 0, 0, 0, 0, 0]]
+
+/-- The `[E₅, 6, 3]₂` code of arXiv:2608.08478v2, Remark 8: the span of `genE5`. -/
+noncomputable def codeE5 : Submodule (ZMod 2) (Matrix (Fin 4) (Fin 5) (ZMod 2)) :=
+  Submodule.span (ZMod 2) (Set.range genE5)
+
 end CounterexampleEtzion

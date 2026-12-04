@@ -7,6 +7,7 @@ public import CounterexampleEtzion.Lemmas.Core
 public import CounterexampleEtzion.Lemmas.Family
 public import CounterexampleEtzion.Lemmas.Conjugate
 public import CounterexampleEtzion.Lemmas.Small
+public import CounterexampleEtzion.Lemmas.RankDist
 
 public section
 

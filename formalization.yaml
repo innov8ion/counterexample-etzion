@@ -15,8 +15,11 @@ project:
     row and b one-dot columns are added and the distance goes up by one; an infinite family of
     diagrams E_t, and their transposes, with bound 12 and binary optimum exactly 11 at distance
     t + 3 for every t (Corollary 10); hence, for every distance d >= 3, a Ferrers diagram whose
-    bound is not attained over the binary field (Corollary 11); and the remarks that the smaller
-    diagrams (3,3,1,1) and (4,4,4,1,1) attain their bounds (Remark 8).
+    bound is not attained over the binary field (Corollary 11); the remarks that the smaller
+    diagrams (3,3,1,1) and (4,4,4,1,1) attain their bounds (Remark 8); and the rank
+    distributions of the paper's explicit codes: 605, 1098 and 344 codewords of rank 3, 4 and 5
+    in the dimension-11 code on E, the same counts at ranks t + 3, t + 4 and t + 5 in the
+    recursive codes on E_t, and 57 and 6 codewords of rank 3 and 4 in the code on (4,4,4,1,1).
   authors:
     - "David I. Goldstick"
   license: "Apache-2.0"
@@ -86,11 +89,17 @@ status:
     transposed diagrams; the first sentence of Corollary 11, a Ferrers diagram whose bound is
     not attained over the binary field at every distance d >= 3; Remark 7 (the transposed
     diagram (6,4,4,4,4), the case t = 0 of the transposed family); and Remark 8 (the diagrams
-    (3,3,1,1) and (4,4,4,1,1) attain their bounds over the binary field at distance 3). Not
+    (3,3,1,1) and (4,4,4,1,1) attain their bounds over the binary field at distance 3); and the
+    rank distributions of the paper's explicit codes, for the code of Section 6 on E
+    (0^1 3^605 4^1098 5^344), for the recursively constructed codes after Corollary 10 on E_t
+    (0^1 (t+3)^605 (t+4)^1098 (t+5)^344, for every t), and for the code of Remark 8 on
+    (4,4,4,1,1) (0^1 3^57 4^6). The exact ranks of the codewords of the first and third are
+    checked in Lean's kernel by decide +kernel against certificates; those of the recursive
+    codes follow by induction, each step raising every nonzero rank by exactly one. Not
     formalized: the second sentence of Corollary 11 (an irreducible pair can be chosen) and the
     consequence for the puncturing–inclusion MRD conjecture, both of which rest on results of
-    Couvée and Neri (arXiv:2604.27868); the explicit rank distribution of the recursive codes
-    stated after Corollary 10; and the paper's minimality claim beyond what Remark 8 states.
+    Couvée and Neri (arXiv:2604.27868); and the paper's minimality claim beyond what Remark 8
+    states.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -184,7 +193,7 @@ fidelity:
     Proposition 9 are stated for any field, including infinite ones; the 2009 source works over
     finite fields, and the paper's Proposition 9 says "a field". (19) Remark 7's clause that the
     irreducible pair (F_6, 3) fails is not formalized beyond the dimension statement, since
-    irreducibility rests on Couvée and Neri. (20) In main_result, Module.finrank (ZMod 2) C uses
+    irreducibility rests on Couvée and Neri. (20) In main_result and the three rank-distribution theorems, Module.finrank (ZMod 2) C uses
     the ZMod-module structure found through AddSubgroupClass.instZModModule; the binary theorems
     stated through codeDimensions use Submodule.module. The two structures are equal, so the
     meaning is the same. (21) Remark 8's conclusion that n = 6 is the smallest failing
@@ -193,6 +202,22 @@ fidelity:
     does not name its diagram; the paper's proof, and this proof, take E_(d-3). It states
     non-attainment as "every achievable dimension is below the bound", which is equivalent to
     the optimum being below the bound, a different form from the IsGreatest statements.
+    (23) Version 2, rank distributions: rankCount C k is the number of members of C of rank k
+    (Nat.card of a subtype, which would be 0 for an infinite set; over ZMod 2 every code here is
+    finite). The paper's notation also says that no rank outside the list occurs; the Lean
+    statements give the listed counts and the dimension instead, and the counts add up to 2^11
+    for codeE and codeFamily t and to 2^6 for codeE5, so every other rank has count 0. (24) genE is the paper's Section 6 display, converted from columns given as
+    five-bit integers (bit i of column j is the entry in row i) to 5 x 6 matrices; codeE is
+    their span. main_result's lower bound stays existential and does not name codeE.
+    (25) genFamily follows the recursion after Corollary 10, M_i^(t+1) = [[0, e_i], [M_i^(t),
+    0]], with the new top row first and the twelve new columns last, the layout of rowCone; the
+    paper's e_1, ..., e_11 of F_2^12 are e_0, ..., e_10 here (indices from 0). codeFamily t is
+    their span, in (t + 5) x (6 + 12 t) matrices, supported on diagramFamily t. (26) The code of
+    Remark 8 on (4,4,4,1,1) is not printed in the paper, which includes it with its
+    verification package; genE5 is the basis in anc/e5_dim6_certificate.json of the arXiv
+    source, whose rank distribution the paper states. (27) Remark 8 also prints a two-dimensional
+    code on (3,3,1,1); smaller_diagrams_attain states only that such a code exists (optimum 2),
+    and no theorem names it or states its rank distribution, which the paper does not give.
 
 review:
   status: "self-assessed; independent statement audits passed for version 1 (same model family) and version 2 (same family and a different family)"
@@ -215,8 +240,20 @@ review:
     (check-statements.sh: the 22 constants are identical). A third version 2 audit,
     2026-12-03, of the text after that change: PASS with no blocking fidelity issue; auditor
     Fable 5.2 (claude-fable-5-2) in a fresh-context, read-only Claude Code subagent, same
-    prompt; drafter Opus 5.5; its suggested divergence is (22). The pin records this audit.
-    These are audits by models, not peer review.
+    prompt; drafter Opus 5.5; its suggested divergence is (22). Version 2, rank distributions,
+    2026-12-04: seven definitions and three theorems added (32 constants compared in all), audited
+    twice with the same prompt (statement-auditor role, the audited files, the paper's LaTeX source
+    and its anc/e5_dim6_certificate.json). Fable 5.2 (claude-fable-5-2), fresh-context read-only
+    Claude Code subagent, a different model of the same family as the drafter Opus 5.5
+    (claude-opus-5-5): PASS for every definition and theorem, with no blocking fidelity issue; it
+    recomputed the three distributions; its suggested divergences are (23) as extended and (27).
+    Codex CLI with gpt-6.2-sol (high reasoning, per its log; its reply says "not reported"), a
+    different family, read-only: every definition and theorem passed and it reproduced the base
+    distributions; its verdict was FAIL on one point only, that this file and .zenodo.json already
+    described the three theorems as proved while their proofs were not yet written (the metadata
+    is written for the finished state, which the submitted commit meets); its suggested divergence
+    is (23) as extended. The pin records these audits. These are audits by models, not peer
+    review.
 
 alignment:
   namespace: "CounterexampleEtzion"
@@ -266,6 +303,21 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "E4 = (3,3,1,1) and E5 = (4,4,4,1,1) attain their bounds 2 and 6 over the binary field at distance 3."
+    - source: "arXiv:2608.08478v2, Section 6 (rank distribution of the dimension-11 code)"
+      lean: "CounterexampleEtzion.codeE_rank_distribution"
+      module: "Solution"
+      status: "proved"
+      note: "The code spanned by the eleven displayed generators has rank distribution 0^1 3^605 4^1098 5^344."
+    - source: "arXiv:2608.08478v2, after Corollary 10 (rank distribution of the recursive codes)"
+      lean: "CounterexampleEtzion.codeFamily_rank_distribution"
+      module: "Solution"
+      status: "proved"
+      note: "For every t, the recursively constructed code on E_t has rank distribution 0^1 (t+3)^605 (t+4)^1098 (t+5)^344."
+    - source: "arXiv:2608.08478v2, Remark 8 (rank distribution of the E5 code)"
+      lean: "CounterexampleEtzion.codeE5_rank_distribution"
+      module: "Solution"
+      status: "proved"
+      note: "The [E5,6,3] code of the paper's verification package has rank distribution 0^1 3^57 4^6."
 
 acknowledgements: >-
   Lean 4 and Mathlib; the Palomar agent template; TheoremRadar for listing the paper.

@@ -10,7 +10,10 @@
     "CounterexampleEtzion.diagramFamily_result",
     "CounterexampleEtzion.conjugate_diagramFamily_result",
     "CounterexampleEtzion.esBound_not_attained_every_distance",
-    "CounterexampleEtzion.smaller_diagrams_attain"
+    "CounterexampleEtzion.smaller_diagrams_attain",
+    "CounterexampleEtzion.codeE_rank_distribution",
+    "CounterexampleEtzion.codeFamily_rank_distribution",
+    "CounterexampleEtzion.codeE5_rank_distribution"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -46,6 +46,31 @@ local notation "dimF2 " C:max => @Module.finrank (ZMod 2) (↥C) F2sr
     (@Submodule.setLike (ZMod 2) M56 F2sr M56acm M56mod)
     (@Submodule.addSubgroupClass (ZMod 2) M56 F2ring M56acg M56mod) C M56mod')
 
+/- The same term as `dimF2`, for `m × n` matrices: the dimension of a binary code of `m × n`
+matrices, written as `Module.finrank (ZMod 2) C` elaborates in `Challenge.lean`. -/
+local notation "MF2 " m:max n:max => Matrix (Fin m) (Fin n) (ZMod 2)
+local notation "dimF2mn " m:max n:max C:max => @Module.finrank (ZMod 2) (↥C) F2sr
+  (@Submodule.addCommMonoid (ZMod 2) (MF2 m n) F2sr
+    (@Matrix.addCommMonoid (Fin m) (Fin n) (ZMod 2) (@Semiring.toAddCommMonoid (ZMod 2) F2sr))
+    (@Matrix.module (Fin m) (Fin n) (ZMod 2) (ZMod 2) F2sr
+      (@Semiring.toAddCommMonoid (ZMod 2) F2sr) (@Semiring.toModule (ZMod 2) F2sr)) C)
+  (@AddSubgroupClass.instZModModule 2
+    (@Submodule (ZMod 2) (MF2 m n) F2sr
+      (@Matrix.addCommMonoid (Fin m) (Fin n) (ZMod 2) (@Semiring.toAddCommMonoid (ZMod 2) F2sr))
+      (@Matrix.module (Fin m) (Fin n) (ZMod 2) (ZMod 2) F2sr
+        (@Semiring.toAddCommMonoid (ZMod 2) F2sr) (@Semiring.toModule (ZMod 2) F2sr)))
+    (MF2 m n) (@Matrix.addCommGroup (Fin m) (Fin n) (ZMod 2) (@Ring.toAddCommGroup (ZMod 2) F2ring))
+    (@Submodule.setLike (ZMod 2) (MF2 m n) F2sr
+      (@Matrix.addCommMonoid (Fin m) (Fin n) (ZMod 2) (@Semiring.toAddCommMonoid (ZMod 2) F2sr))
+      (@Matrix.module (Fin m) (Fin n) (ZMod 2) (ZMod 2) F2sr
+        (@Semiring.toAddCommMonoid (ZMod 2) F2sr) (@Semiring.toModule (ZMod 2) F2sr)))
+    (@Submodule.addSubgroupClass (ZMod 2) (MF2 m n) F2ring
+      (@Matrix.addCommGroup (Fin m) (Fin n) (ZMod 2) (@Ring.toAddCommGroup (ZMod 2) F2ring))
+      (@Matrix.module (Fin m) (Fin n) (ZMod 2) (ZMod 2) F2sr
+        (@Semiring.toAddCommMonoid (ZMod 2) F2sr) (@Semiring.toModule (ZMod 2) F2sr))) C
+    (@Matrix.module (Fin m) (Fin n) (ZMod 2) (ZMod 2) F2sr'
+      (@Semiring.toAddCommMonoid (ZMod 2) F2sr) (@Semiring.toModule (ZMod 2) F2sr')))
+
 /-- **arXiv:2608.08478v2, Theorem 1 and its Corollary.** For the Ferrers diagram
 `E = (5, 5, 5, 5, 1, 1)` and minimum rank distance `3` over `𝔽₂`: `E` is a Ferrers diagram,
 its Etzion–Silberstein bound is `12`, some binary linear code supported on `E` with minimum
@@ -129,5 +154,33 @@ theorem smaller_diagrams_attain :
     esBound diagramE4 3 = 2 ∧ IsGreatest (codeDimensions (ZMod 2) 3 diagramE4 3) 2 ∧
     esBound diagramE5 3 = 6 ∧ IsGreatest (codeDimensions (ZMod 2) 4 diagramE5 3) 6 :=
   smaller_attain
+
+/-- **arXiv:2608.08478v2, Section 6, the rank distribution `0^1 3^605 4^1098 5^344`.** The code
+`codeE` is supported on `E`, has dimension `11`, and has `1`, `605`, `1098` and `344` members of
+rank `0`, `3`, `4` and `5`. These add up to `2^11`, so no other rank occurs. -/
+theorem codeE_rank_distribution :
+    (∀ M ∈ codeE, SupportedOn diagramE M) ∧ dimF2mn 5 6 codeE = 11 ∧
+      rankCount codeE 0 = 1 ∧ rankCount codeE 3 = 605 ∧ rankCount codeE 4 = 1098 ∧
+      rankCount codeE 5 = 344 :=
+  rank_distribution_codeE
+
+/-- **arXiv:2608.08478v2, after Corollary 10, the rank distribution
+`0^1 (3+t)^605 (4+t)^1098 (5+t)^344`.** For every `t ≥ 0`, the code `codeFamily t` is supported
+on `𝓔_t`, has dimension `11`, and has `1`, `605`, `1098` and `344` members of rank `0`, `t + 3`,
+`t + 4` and `t + 5`. These add up to `2^11`, so no other rank occurs. -/
+theorem codeFamily_rank_distribution (t : ℕ) :
+    (∀ M ∈ codeFamily t, SupportedOn (diagramFamily t) M) ∧
+      dimF2mn (t + 5) (6 + 12 * t) (codeFamily t) = 11 ∧
+      rankCount (codeFamily t) 0 = 1 ∧ rankCount (codeFamily t) (t + 3) = 605 ∧
+      rankCount (codeFamily t) (t + 4) = 1098 ∧ rankCount (codeFamily t) (t + 5) = 344 :=
+  rank_distribution_codeFamily t
+
+/-- **arXiv:2608.08478v2, Remark 8, the rank distribution `0^1 3^57 4^6`.** The code `codeE5`
+is supported on `E₅`, has dimension `6`, and has `1`, `57` and `6` members of rank `0`, `3` and
+`4`. These add up to `2^6`, so no other rank occurs. -/
+theorem codeE5_rank_distribution :
+    (∀ M ∈ codeE5, SupportedOn diagramE5 M) ∧ dimF2mn 4 5 codeE5 = 6 ∧
+      rankCount codeE5 0 = 1 ∧ rankCount codeE5 3 = 57 ∧ rankCount codeE5 4 = 6 :=
+  rank_distribution_codeE5
 
 end CounterexampleEtzion
