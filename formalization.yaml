@@ -159,7 +159,7 @@ automation:
         to a diagram with no incoming edge, and the assembly); an Opus 5.5 subagent proved the
         two lemmas on diagrams padded with empty columns.
       cost:
-        wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to a first commit A (one agent session on 2026-12-03), then, for the rank distributions, a feasibility test of under an hour and about 1 hour from the owner's go-ahead to a commit A, then a second Codex audit of under 5 minutes before the final commit A (2026-12-04)"
+        wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to a first commit A (one agent session on 2026-12-03), then, for the rank distributions, a feasibility test of under an hour and about 1 hour from the owner's go-ahead to a commit A, then a second Codex audit of under 5 minutes before a commit A; then, for the irreducible pair and the puncturing-inclusion instance, proof work outside the repository of under an hour as a feasibility test and about 1 hour from the owner's go-ahead to the final commit A (2026-12-04)"
         spend_usd: "not tracked"
         hardware: "local machine (Apple silicon laptop)"
       prompting_notes: "Owner-directed; stage gates and outward-facing actions confirmed by the owner."

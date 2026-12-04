@@ -31,8 +31,16 @@ The paper then propagates the counterexample (Section 7). The *row cone* of a di
 largest dimension when the distance goes up by one (Proposition 9). Starting from `E` this gives
 an infinite family `𝓔_t` with bound `12` and binary optimum `11` at distance `t + 3`, and the same
 for the transposed diagrams (Corollary 10, with Remark 7 at `t = 0`); so for every distance
-`d ≥ 3` some Ferrers diagram misses the bound over the binary field (Corollary 11). The smaller
-diagrams `(3, 3, 1, 1)` and `(4, 4, 4, 1, 1)` attain their bounds `2` and `6` (Remark 8).
+`d ≥ 3` some Ferrers diagram misses the bound over the binary field, and it can be chosen so that
+the pair is *irreducible* in the sense of Couvée and Neri: no Ferrers diagram that differs from it
+in one cell has its reduction edge pointing to it (Corollary 11). The smaller diagrams `(3, 3, 1, 1)` and `(4, 4, 4, 1, 1)`
+attain their bounds `2` and `6` (Remark 8).
+
+Couvée and Neri conjectured that for `1 < d < n` and every finite field there is a code of
+`n × (n − 1)` matrices of dimension `n(n − d)` and minimum rank distance `d` whose puncturing on
+one row lies in a code of `(n − 1) × (n − 1)` matrices of dimension `(n − 1)(n − d + 1)` and
+minimum rank distance `d − 1`. The paper notes that Theorem 1 disproves the instance `n = 5`,
+`d = 3` over the binary field (Section 6).
 
 The paper also gives the rank distributions of its explicit codes: the dimension-11 code on `E`
 has `605`, `1098` and `344` nonzero codewords of rank `3`, `4` and `5`; the codes it builds
@@ -67,7 +75,12 @@ Section 2 (rows and columns indexed from `0`):
 - `genFamily t`, `codeFamily t`: the recursively constructed generators after Corollary 10
   (`M_i^(t+1)` has `e_i` in the new top row and `M_i^(t)` below it) and their span;
 - `genE5`, `codeE5`: the six generators of the code of Remark 8, from the paper's verification
-  package (`anc/e5_dim6_certificate.json` in the arXiv source), and their span.
+  package (`anc/e5_dim6_certificate.json` in the arXiv source), and their span;
+- `IsReducible c d`: the pair is reducible in the sense of Couvée and Neri
+  ([arXiv:2604.27868v1](https://arxiv.org/abs/2604.27868v1), Definitions 3.2 and 3.4), for column
+  heights with no empty column. Some Ferrers diagram that differs from `c` in one cell reduces to
+  it: one with a cell removed and the same bound, or one with a cell added (below a column, or as
+  a new column of height `1`) and the bound one larger.
 
 Version 1 states two theorems:
 
@@ -84,7 +97,7 @@ theorem main_result :
 theorem etzionSilberstein_false : ¬ EtzionSilbersteinConjecture
 ```
 
-Version 2 adds ten:
+Version 2 adds twelve:
 
 | Theorem | Paper |
 |---|---|
@@ -98,8 +111,10 @@ Version 2 adds ten:
 | `codeE_rank_distribution`: `codeE` is supported on `E`, has dimension `11`, and has `1`, `605`, `1098`, `344` members of rank `0`, `3`, `4`, `5` | Section 6, rank distribution |
 | `codeFamily_rank_distribution t`: `codeFamily t` is supported on `𝓔_t`, has dimension `11`, and has `1`, `605`, `1098`, `344` members of rank `0`, `t + 3`, `t + 4`, `t + 5` | after Corollary 10 |
 | `codeE5_rank_distribution`: `codeE5` is supported on `(4, 4, 4, 1, 1)`, has dimension `6`, and has `1`, `57`, `6` members of rank `0`, `3`, `4` | Remark 8, rank distribution |
+| `puncturingInclusion_instance_false`: there is no binary code of `5 × 4` matrices of dimension `10` and minimum rank at least `3` whose puncturing on some row lies in a code of `4 × 4` matrices of dimension `12` and minimum rank at least `2` | Section 6, after the Corollary |
+| `esBound_not_attained_irreducible d`: for every `d ≥ 3`, some Ferrers diagram `c` has `¬ IsReducible c d` and every binary code below the bound | Corollary 11, second sentence |
 
-All twelve are proved in [`Solution.lean`](Solution.lean) with no `sorry` and no axioms beyond `propext`,
+All fourteen are proved in [`Solution.lean`](Solution.lean) with no `sorry` and no axioms beyond `propext`,
 `Classical.choice` and `Quot.sound`. The differences between the Lean statement and the paper's
 wording (conventions, and the extra conditions on the conjecture, which only make its negation
 stronger) are listed in [`formalization.yaml`](formalization.yaml) under `fidelity.divergences`.
@@ -138,10 +153,21 @@ external solver and no extra axioms.
 | `Lemmas/Cert/Rank.lean` | Exact-rank certificates for every codeword of `codeE` and `codeE5` (generated), checked with `decide +kernel` |
 | `Lemmas/FamilyCodes.lean` | The recursive codes: each step is a row-cone lift by a nonzero vector, so every nonzero rank goes up by exactly one |
 | `Lemmas/RankDist.lean` | The three rank distributions |
+| `Lemmas/Puncture.lean` | The puncturing–inclusion instance: gluing a pair of codes as in Couvée and Neri's Conjecture 7.4 into a code on a diagram (one direction of their Theorem 7.5, over any field); for `n = 5`, `d = 3` the diagram is `E` and the glued code would have dimension `12` |
+| `Lemmas/Reduction.lean` | One cell changes the bound by `0` or `1`, and a bound-attaining code is carried along the edge (their Proposition 3.1, over any field); the descent to a diagram with no incoming edge |
+| `Lemmas/Padding.lean` | Empty columns on the right and extra rows change neither the bound nor the dimensions of the codes |
+| `Lemmas/Irreducible.lean` | Corollary 11, second sentence, from the family `𝓔_t` |
 
 The paper's rank-two filter is replaced by an equivalent test on functionals, and the 70 surviving
 kernels are reduced to 4 orbit representatives under the 900 left–right automorphisms of the
 field-class code. Both steps are proved sound in Lean.
+
+The paper proves the second sentence of Corollary 11 by citing Couvée and Neri's Corollary 3.13.
+The proof here does not follow that citation. For `d ≥ 2`, the number of cells of a diagram minus
+its bound never rises when an edge is followed backwards, and it bounds the number of columns and
+every height; so every backward chain from `𝓔_(d-3)` ends at a diagram with no incoming edge, and
+Proposition 3.1 carries a bound-attaining code forward from there to `𝓔_(d-3)`, which has none.
+The theorem does not name the diagram it yields.
 
 The certificates are generated by [`tools/gen_certs.py`](tools/gen_certs.py), whose only inputs are the
 three class representatives and the eleven generators printed in the paper:
@@ -189,7 +215,7 @@ lake build                         # builds and kernel-checks everything
 ./scripts/kernels-local.sh         # replays the proof through the external kernels NanoDa and con-ron
 ```
 
-`lake build` reports `sorry` only for the twelve deliberate placeholders in `Challenge.lean`, which states
+`lake build` reports `sorry` only for the fourteen deliberate placeholders in `Challenge.lean`, which states
 the theorems without proving them. CI runs the same build, the statement comparison and an external
 kernel replay on every push to `main`.
 
@@ -198,16 +224,34 @@ uses the submission form at https://submit.palomar-registry.org/.
 
 ## Not formalized
 
-The second sentence of Corollary 11 (the choice of an irreducible pair) and the consequence for the
-puncturing–inclusion MRD conjecture, which rest on work of H. Beeloo-Sauerbier Couvée and A. Neri
-([arXiv:2604.27868](https://arxiv.org/abs/2604.27868)); and minimality claims beyond Remark 8's two
-smaller diagrams.
+The paper of H. Beeloo-Sauerbier Couvée and A. Neri
+([arXiv:2604.27868v1](https://arxiv.org/abs/2604.27868v1)), which the paper cites for irreducible
+pairs and for the puncturing–inclusion MRD conjecture, is not formalized. Two of its results are
+proved here as lemmas, because the paper's arguments use them:
+
+- Proposition 3.1, over any field (`Lemmas/Reduction.lean`);
+- the direction of Theorem 7.5 that Section 6 needs, from a pair of codes as in the conjecture to
+  a code on the diagram, over any field (`Lemmas/Puncture.lean`).
+
+Not formalized from that paper: Propositions 3.10 and 3.12, Corollary 3.13, Theorem 6.6 and the
+other direction of Theorem 7.5. Its displayed formula for the cuts is smaller by one in each term
+than its own remark and example, which agree with the paper and with `esCut` here
+(`fidelity.divergences` in [`formalization.yaml`](formalization.yaml)).
+
+Not formalized from the paper: that the two pairs it calls irreducible, citing Couvée and Neri,
+are irreducible: `(F₆, 3)` in Remark 7, and `E` itself in the Introduction. Their bounds and
+optima are proved.
 
 ## Credits
 
 The mathematics is Jitendra Prajapati's ([arXiv:2608.08478v2](https://arxiv.org/abs/2608.08478v2)). The
 conjecture and the bound are due to T. Etzion and N. Silberstein, *Error-correcting codes in projective
 spaces via rank-metric codes and Ferrers diagrams*, IEEE Trans. Inform. Theory 55 (2009), 2909–2919.
+Reducible pairs and the puncturing–inclusion MRD conjecture are due to H. Beeloo-Sauerbier Couvée and
+A. Neri, *Irreducible Ferrers diagrams in the Etzion–Silberstein conjecture*,
+[arXiv:2604.27868v1](https://arxiv.org/abs/2604.27868v1); they cite J. Antrobus and
+H. Gluesing-Luerssen, *Maximal Ferrers diagram codes: constructions and genericity considerations*,
+IEEE Trans. Inform. Theory 65 (2019), 6204–6223, for their Proposition 3.1.
 
 Formalized by David I. Goldstick, with AI assistance described under `automation` in
 [`formalization.yaml`](formalization.yaml). Built on Lean 4 and Mathlib, from the
