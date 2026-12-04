@@ -90,7 +90,9 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete for the paper's results. The diagrams the paper calls irreducible, a notion and
+    Complete for the paper's results: every conclusion listed below is a theorem in
+    Challenge.lean. The intermediate counts of the paper's computer search are not stated as
+    theorems (fidelity.divergences, (7)). The diagrams the paper calls irreducible, a notion and
     results of Couvée and Neri (arXiv:2604.27868v1), are proved irreducible at distance 3. The
     paper does so in three places: (F_6, 3) in Remark 7, E itself in the Introduction, and
     "the irreducible family" E_n in Remark 8, which contains (3,3,1,1), (4,4,4,1,1) and E; the
@@ -179,7 +181,7 @@ automation:
         drafted diagramEn and the two statements and wrote the proofs, first outside the
         repository as a feasibility test; Opus 5.5 ran the in-harness statement audit.
       cost:
-        wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to a first commit A (one agent session on 2026-12-03), then, for the rank distributions, a feasibility test of under an hour and about 1 hour from the owner's go-ahead to a commit A, then a second Codex audit of under 5 minutes before a commit A; then, for the irreducible pair and the puncturing-inclusion instance, proof work outside the repository of under an hour as a feasibility test and about 1 hour from the owner's go-ahead to a commit A; then, for the irreducibility of the paper's diagrams, about 1.5 hours from the owner's request to the final commit A, including a proof outside the repository as a feasibility test (2026-12-04)"
+        wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to a first commit A (one agent session on 2026-12-03), then, for the rank distributions, a feasibility test of under an hour and about 1 hour from the owner's go-ahead to a commit A, then a second Codex audit of under 5 minutes before a commit A; then, for the irreducible pair and the puncturing-inclusion instance, proof work outside the repository of under an hour as a feasibility test and about 1 hour from the owner's go-ahead to a commit A; then, for the irreducibility of the paper's diagrams, about 1 hour from the owner's request to the final commit A, including a proof outside the repository as a feasibility test (2026-12-04)"
         spend_usd: "not tracked"
         hardware: "local machine (Apple silicon laptop)"
       prompting_notes: "Owner-directed; stage gates and outward-facing actions confirmed by the owner."
@@ -187,14 +189,16 @@ automation:
       models: ["gpt-6.2-sol"]
       framework: "Codex CLI"
       tool_setup: >-
-        Version 2 only: four read-only, different-family statement audits (codex exec --sandbox
+        Version 2 only: five read-only, different-family statement audits (codex exec --sandbox
         read-only), each with the same audit prompt as the in-harness audit it accompanied (the
         first version 2 statements, then the rank distributions, then the rank distributions again
         after its first verdict there, a FAIL on metadata only, with one sentence of the prompt
         updated to say the proofs were written; then the irreducible pair and the
-        puncturing–inclusion instance, once, after the proofs were committed); it wrote no Lean.
+        puncturing–inclusion instance, once, after the proofs were committed; then the
+        irreducibility of the diagrams the paper calls irreducible, once, after the proofs were
+        committed); it wrote no Lean.
       cost:
-        wall_time: "under 15 minutes for each of the four audits"
+        wall_time: "under 15 minutes for each of the five audits"
         spend_usd: "not tracked"
         hardware: "local machine (Apple silicon laptop)"
       prompting_notes: "Started by the Orchestrator at the owner's request."
@@ -247,7 +251,8 @@ fidelity:
     fit in m rows still give a literal dot count of the top-aligned array. In
     rowCone_isGreatest_iff the row count m is not tied to c. (17) conjugateDiagram m c is the
     transpose of the support whenever the heights, clipped at m, are antitone; it is applied
-    only to diagramFamily t. The bound of the transposed family is stated directly, not
+    only to diagramFamily t and, in conjugate_diagramE_irreducible, to diagramE, where the
+    theorem also states the resulting heights (6,4,4,4,4). The bound of the transposed family is stated directly, not
     through the paper's remark that transposition interchanges the cuts. (18) The bound and
     Proposition 9 are stated for any field, including infinite ones; the 2009 source works over
     finite fields, and the paper's Proposition 9 says "a field". (19) The paper calls diagrams
@@ -313,7 +318,11 @@ fidelity:
     it is the inclusion that fails; neither remark is a Lean declaration here.) The paper derives the failure from its Theorem 1 through Theorems 6.6 and
     7.5 of that source. The proof here uses neither as a hypothesis: it proves the needed
     direction of Theorem 7.5 directly (exists_glued_code, over any field) and then applies
-    Theorem 1. Theorem 6.6 is not needed for that direction and is not formalized. The source's
+    Theorem 1. Theorem 6.6 is not needed for that direction and is not formalized. In the
+    source's proof of that direction, the display gives the dimension of the glued code as
+    (n-1)(n-d+1) + (d-1), which counts d - 1 twice: the code has dimension n(n-d) + (d-1) =
+    (n-1)(n-d+1), which is 12 at n = 5, d = 3, the bound of E. The Lean statement and proof use
+    10 for the first code and 12 for the second and for the glued code. The source's
     conjecture is for every finite field and every 1 < d < n; only this one instance is stated,
     and no general definition of the conjecture is given. (29) Version 2, IsReducible. It
     restates Definitions 3.2 and 3.4 of arXiv:2604.27868v1 for column heights with no empty
@@ -428,7 +437,18 @@ review:
     the second is in (19). When it ran, the proofs of the two theorems were not yet in the
     repository, as its prompt said. Challenge.lean is now 365 lines, over the template's target
     of 300 and under Palomar's limit of 1,000; the owner accepted the longer file, and audited
-    text was not trimmed. The pin records these audits. These are audits by
+    text was not trimmed. Codex CLI with gpt-6.2-sol (high reasoning, per its log; its reply says
+    "not reported"), a different family, read-only, was run once on this round, after the proofs
+    and this metadata were committed (commit 0f6b462), with the same prompt except one sentence
+    saying that the proofs are written: PASS with no blocking fidelity issue for any of the 22
+    definitions and 16 theorems; it recomputed that the three cuts of E_n are (n-2)(n-3) and
+    those of the transpose of E are 12, and that each legal removal lowers a cut and each legal
+    addition leaves one unchanged. Following its suggestions, (17) now names the application of
+    conjugateDiagram to diagramE, (28) notes a miscount in a display of the source's proof of
+    Theorem 7.5 (checked against the source), and the first sentence of status.scope says what
+    "complete" covers. Its docstring suggestion for puncturingInclusion_instance_false, the same
+    as in the round before, touches pinned text and was not applied; the remark is in (28). The
+    pin records these audits. These are audits by
     models, not peer review.
 
 alignment:
