@@ -34,7 +34,9 @@ for the transposed diagrams (Corollary 10, with Remark 7 at `t = 0`); so for eve
 `d ≥ 3` some Ferrers diagram misses the bound over the binary field, and it can be chosen so that
 the pair is *irreducible* in the sense of Couvée and Neri: no Ferrers diagram that differs from it
 in one cell has its reduction edge pointing to it (Corollary 11). The smaller diagrams `(3, 3, 1, 1)` and `(4, 4, 4, 1, 1)`
-attain their bounds `2` and `6` (Remark 8).
+attain their bounds `2` and `6` (Remark 8). Citing Couvée and Neri, the paper calls `E`, the
+family `E_n = (n − 1, …, n − 1, 1, 1)` it belongs to, and the transposed diagram `(6, 4, 4, 4, 4)`
+irreducible at distance `3` (Introduction, Remarks 7 and 8).
 
 Couvée and Neri conjectured that for `1 < d < n` and every finite field there is a code of
 `n × (n − 1)` matrices of dimension `n(n − d)` and minimum rank distance `d` whose puncturing on
@@ -80,7 +82,9 @@ Section 2 (rows and columns indexed from `0`):
   ([arXiv:2604.27868v1](https://arxiv.org/abs/2604.27868v1), Definitions 3.2 and 3.4), for column
   heights with no empty column. Some Ferrers diagram that differs from `c` in one cell reduces to
   it: one with a cell removed and the same bound, or one with a cell added (below a column, or as
-  a new column of height `1`) and the bound one larger.
+  a new column of height `1`) and the bound one larger;
+- `diagramEn n`: the family `E_n = (n − 1, …, n − 1, 1, 1)` of Remark 8, with `n − 2` columns of
+  height `n − 1` and two of height `1`.
 
 Version 1 states two theorems:
 
@@ -97,7 +101,7 @@ theorem main_result :
 theorem etzionSilberstein_false : ¬ EtzionSilbersteinConjecture
 ```
 
-Version 2 adds twelve:
+Version 2 adds fourteen:
 
 | Theorem | Paper |
 |---|---|
@@ -113,8 +117,10 @@ Version 2 adds twelve:
 | `codeE5_rank_distribution`: `codeE5` is supported on `(4, 4, 4, 1, 1)`, has dimension `6`, and has `1`, `57`, `6` members of rank `0`, `3`, `4` | Remark 8, rank distribution |
 | `puncturingInclusion_instance_false`: there is no binary code of `5 × 4` matrices of dimension `10` and minimum rank at least `3` whose puncturing on some row lies in a code of `4 × 4` matrices of dimension `12` and minimum rank at least `2` | Section 6, after the Corollary |
 | `esBound_not_attained_irreducible d`: for every `d ≥ 3`, some Ferrers diagram `c` has `¬ IsReducible c d` and every binary code below the bound | Corollary 11, second sentence |
+| `diagramEn_irreducible`: `diagramEn 4`, `5`, `6` are `(3, 3, 1, 1)`, `(4, 4, 4, 1, 1)` and `E`; for every `n ≥ 4`, `diagramEn n` is a Ferrers diagram with `n − 1` rows and `¬ IsReducible (diagramEn n) 3` | Introduction ("the irreducible diagram `E_6`"); Remark 8 ("the irreducible family") |
+| `conjugate_diagramE_irreducible`: the transpose of `E` is `(6, 4, 4, 4, 4)`, a Ferrers diagram with `6` rows, and it is not reducible at distance `3` | Remark 7 ("the irreducible pair `(F₆, 3)`") |
 
-All fourteen are proved in [`Solution.lean`](Solution.lean) with no `sorry` and no axioms beyond `propext`,
+All sixteen are proved in [`Solution.lean`](Solution.lean) with no `sorry` and no axioms beyond `propext`,
 `Classical.choice` and `Quot.sound`. The differences between the Lean statement and the paper's
 wording (conventions, and the extra conditions on the conjecture, which only make its negation
 stronger) are listed in [`formalization.yaml`](formalization.yaml) under `fidelity.divergences`.
@@ -157,6 +163,7 @@ external solver and no extra axioms.
 | `Lemmas/Reduction.lean` | One cell changes the bound by `0` or `1`, and a bound-attaining code is carried along the edge (their Proposition 3.1, over any field); the descent to a diagram with no incoming edge |
 | `Lemmas/Padding.lean` | Empty columns on the right and extra rows change neither the bound nor the dimensions of the codes |
 | `Lemmas/Irreducible.lean` | Corollary 11, second sentence, from the family `𝓔_t` |
+| `Lemmas/IrreducibleFamily.lean` | `(E_n, 3)` for every `n ≥ 4` and `(F₆, 3)` are irreducible: the cuts under a one-cell change, the three cuts of `E_n`, and the case analysis |
 
 The paper's rank-two filter is replaced by an equivalent test on functionals, and the 70 surviving
 kernels are reduced to 4 orbit representatives under the 900 left–right automorphisms of the
@@ -168,6 +175,13 @@ its bound never rises when an edge is followed backwards, and it bounds the numb
 every height; so every backward chain from `𝓔_(d-3)` ends at a diagram with no incoming edge, and
 Proposition 3.1 carries a bound-attaining code forward from there to `𝓔_(d-3)`, which has none.
 The theorem does not name the diagram it yields.
+
+That `(E_n, 3)` and `(F₆, 3)` are irreducible is proved directly from `IsReducible`, not from
+Couvée and Neri's classification of the irreducible pairs at distance `3` (their Theorem 6.1).
+For `E_n` with `n ≥ 4` the three cuts all equal `(n − 2)(n − 3)`, and for `(6, 4, 4, 4, 4)` they
+all equal `12`. A one-cell change that keeps the heights nonincreasing either removes a cell and
+lowers one of the cuts, so the bound drops, or adds a cell and leaves one of the cuts unchanged,
+so the bound does not rise.
 
 The certificates are generated by [`tools/gen_certs.py`](tools/gen_certs.py), whose only inputs are the
 three class representatives and the eleven generators printed in the paper:
@@ -215,7 +229,7 @@ lake build                         # builds and kernel-checks everything
 ./scripts/kernels-local.sh         # replays the proof through the external kernels NanoDa and con-ron
 ```
 
-`lake build` reports `sorry` only for the fourteen deliberate placeholders in `Challenge.lean`, which states
+`lake build` reports `sorry` only for the sixteen deliberate placeholders in `Challenge.lean`, which states
 the theorems without proving them. CI runs the same build, the statement comparison and an external
 kernel replay on every push to `main`.
 
@@ -233,15 +247,18 @@ proved here as lemmas, because the paper's arguments use them:
 - the direction of Theorem 7.5 that Section 6 needs, from a pair of codes as in the conjecture to
   a code on the diagram, over any field (`Lemmas/Puncture.lean`).
 
-Not formalized from that paper: Propositions 3.10 and 3.12, Corollary 3.13, Theorem 6.6 and the
-other direction of Theorem 7.5. Its displayed formula for the cuts is smaller by one in each term
+Not formalized from that paper: Propositions 3.10 and 3.12, Corollary 3.13, Theorem 6.1 (the
+classification of the irreducible pairs at distance `3`), Theorem 6.6 and the other direction of
+Theorem 7.5. Its displayed formula for the cuts is smaller by one in each term
 than its own remark and example, which agree with the paper and with `esCut` here
 (`fidelity.divergences` in [`formalization.yaml`](formalization.yaml)).
 
-Not formalized from the paper: that the diagrams it calls irreducible, after Couvée and Neri, are
-irreducible. It does so in three places: `(F₆, 3)` in Remark 7; `E` itself in the Introduction;
-and "the irreducible family" `E_n` in Remark 8, which contains `(3, 3, 1, 1)`, `(4, 4, 4, 1, 1)`
-and `E`. The bounds and optima of these four diagrams are proved.
+The paper calls diagrams irreducible, after Couvée and Neri, in three places: `(F₆, 3)` in
+Remark 7; `E` itself in the Introduction; and "the irreducible family" `E_n` in Remark 8, which
+contains `(3, 3, 1, 1)`, `(4, 4, 4, 1, 1)` and `E`. All three are proved here
+(`diagramEn_irreducible` for every `n ≥ 4`, and `conjugate_diagramE_irreducible`), directly from
+the definition. What the classification says beyond that is not proved: that the families `A_n`,
+`G_n` and `F_n` for `n ≠ 6` are irreducible, and that no other pair at distance `3` is.
 
 ## Credits
 
