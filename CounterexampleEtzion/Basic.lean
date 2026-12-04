@@ -4,6 +4,9 @@ public import CounterexampleEtzion.Defs
 public import CounterexampleEtzion.Lemmas.Lower
 public import CounterexampleEtzion.Lemmas.NormalForm
 public import CounterexampleEtzion.Lemmas.Core
+public import CounterexampleEtzion.Lemmas.Family
+public import CounterexampleEtzion.Lemmas.Conjugate
+public import CounterexampleEtzion.Lemmas.Small
 
 public section
 
@@ -91,5 +94,71 @@ theorem finrank_le_esBound_hypotheses_satisfiable :
 theorem rowCone_hypotheses_satisfiable :
     ∃ (n : ℕ) (c : Fin n → ℕ) (d b : ℕ), 1 ≤ d ∧ b = esBound c d ∧ 0 < b :=
   ⟨6, diagramE, 3, 12, by norm_num, esBound_diagramE.symm, by norm_num⟩
+
+/-! ### Version 2 -/
+
+/-- The Etzion–Silberstein bound, over any field and for any column heights. -/
+theorem es_bound (F : Type*) [Field F] {m n : ℕ} (c : Fin n → ℕ) {d : ℕ}
+    (hd : 1 ≤ d) (C : Submodule F (Matrix (Fin m) (Fin n) F))
+    (hsupp : ∀ M ∈ C, SupportedOn c M) (hrank : MinRankAtLeast C d) :
+    Module.finrank F C ≤ esBound c d :=
+  finrank_le_esBound_of_code F c hd C hsupp hrank
+
+/-- Proposition 9, the bound. -/
+theorem rowCone_bound {n : ℕ} (c : Fin n → ℕ) (d b : ℕ) (hd : 1 ≤ d)
+    (hb : b = esBound c d) (hb0 : 0 < b) :
+    esBound (rowCone c b) (d + 1) = b :=
+  esBound_rowCone_eq c d b hd hb hb0
+
+/-- Proposition 9, the optimum. -/
+theorem rowCone_optimum (F : Type*) [Field F] (m : ℕ) {n : ℕ} (c : Fin n → ℕ)
+    (d b : ℕ) (hd : 1 ≤ d) (hb : b = esBound c d) (hb0 : 0 < b) (a : ℕ) :
+    IsGreatest (codeDimensions F (m + 1) (rowCone c b) (d + 1)) a ↔
+      IsGreatest (codeDimensions F m c d) a := by
+  rw [codeDimensions_rowCone F m c d b hd hb hb0]
+
+/-- Corollary 10. -/
+theorem family_result (t : ℕ) :
+    IsFerrersDiagram (t + 5) (diagramFamily t) ∧ esBound (diagramFamily t) (t + 3) = 12 ∧
+      IsGreatest (codeDimensions (ZMod 2) (t + 5) (diagramFamily t) (t + 3)) 11 :=
+  ⟨isFerrersDiagram_diagramFamily t, esBound_diagramFamily t,
+    isGreatest_codeDimensions_diagramFamily t⟩
+
+/-- Corollary 10, the transposed diagrams (and Remark 7 at `t = 0`). -/
+theorem conjugate_family_result (t : ℕ) :
+    IsFerrersDiagram (6 + 12 * t) (conjugateDiagram (t + 5) (diagramFamily t)) ∧
+      esBound (conjugateDiagram (t + 5) (diagramFamily t)) (t + 3) = 12 ∧
+      IsGreatest (codeDimensions (ZMod 2) (6 + 12 * t)
+        (conjugateDiagram (t + 5) (diagramFamily t)) (t + 3)) 11 := by
+  have hF := isFerrersDiagram_diagramFamily t
+  refine ⟨isFerrersDiagram_conjugateDiagram hF, ?_, ?_⟩
+  · rw [esBound_conjugateDiagram _ hF.1 (fun i => (hF.2.1 i).2)]
+    exact esBound_diagramFamily t
+  · rw [codeDimensions_conjugateDiagram _ _ hF.1]
+    exact isGreatest_codeDimensions_diagramFamily t
+
+/-- Corollary 11, first sentence, with the diagram `𝓔_(d-3)`. -/
+theorem not_attained_every_distance (d : ℕ) (hd : 3 ≤ d) :
+    ∃ (m n : ℕ) (c : Fin n → ℕ), IsFerrersDiagram m c ∧
+      ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d := by
+  obtain ⟨t, rfl⟩ : ∃ t, d = t + 3 := ⟨d - 3, by omega⟩
+  refine ⟨t + 5, 6 + 12 * t, diagramFamily t, isFerrersDiagram_diagramFamily t, fun k hk => ?_⟩
+  rw [esBound_diagramFamily]
+  have := (isGreatest_codeDimensions_diagramFamily t).2 hk
+  omega
+
+/-- Remark 8: `E₄` and `E₅` attain their bounds. -/
+theorem smaller_attain :
+    IsFerrersDiagram 3 diagramE4 ∧ IsFerrersDiagram 4 diagramE5 ∧
+    esBound diagramE4 3 = 2 ∧ IsGreatest (codeDimensions (ZMod 2) 3 diagramE4 3) 2 ∧
+    esBound diagramE5 3 = 6 ∧ IsGreatest (codeDimensions (ZMod 2) 4 diagramE5 3) 6 := by
+  refine ⟨isFerrersDiagram_diagramE4, isFerrersDiagram_diagramE5, esBound_diagramE4,
+    ⟨exists_code_diagramE4, ?_⟩, esBound_diagramE5, ⟨exists_code_diagramE5, ?_⟩⟩
+  · rintro k ⟨C, h1, h2, rfl⟩
+    have := finrank_le_esBound_of_code (ZMod 2) diagramE4 (by norm_num) C h1 h2
+    rwa [esBound_diagramE4] at this
+  · rintro k ⟨C, h1, h2, rfl⟩
+    have := finrank_le_esBound_of_code (ZMod 2) diagramE5 (by norm_num) C h1 h2
+    rwa [esBound_diagramE5] at this
 
 end CounterexampleEtzion

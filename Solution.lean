@@ -72,16 +72,16 @@ heights; the paper states it for Ferrers diagrams, a special case.) -/
 theorem finrank_le_esBound (F : Type*) [Field F] {m n : ℕ} (c : Fin n → ℕ) {d : ℕ}
     (hd : 1 ≤ d) (C : Submodule F (Matrix (Fin m) (Fin n) F))
     (hsupp : ∀ M ∈ C, SupportedOn c M) (hrank : MinRankAtLeast C d) :
-    Module.finrank F C ≤ esBound c d := by
-  sorry
+    Module.finrank F C ≤ esBound c d :=
+  es_bound F c hd C hsupp hrank
 
 /-- **arXiv:2608.08478v2, Proposition 9 (row-cone propagation), the bound.** With
 `b = ν_min(𝒟, d) > 0` and `d ≥ 1`, the row cone `𝖱(𝒟)` has `ν_min(𝖱(𝒟), d + 1) = b`.
 (Stated for all column heights; the paper assumes a nonempty Ferrers diagram.) -/
 theorem rowCone_esBound {n : ℕ} (c : Fin n → ℕ) (d b : ℕ) (hd : 1 ≤ d)
     (hb : b = esBound c d) (hb0 : 0 < b) :
-    esBound (rowCone c b) (d + 1) = b := by
-  sorry
+    esBound (rowCone c b) (d + 1) = b :=
+  rowCone_bound c d b hd hb hb0
 
 /-- **arXiv:2608.08478v2, Proposition 9 (row-cone propagation), the optimum.** Over any field
 `F`, with `b = ν_min(𝒟, d) > 0` and `d ≥ 1`: for every `a`, `κ_F(𝖱(𝒟), d + 1) = a` if and
@@ -90,15 +90,15 @@ only if `κ_F(𝒟, d) = a`, where the row cone has one row more than the `m` ro
 theorem rowCone_isGreatest_iff (F : Type*) [Field F] (m : ℕ) {n : ℕ} (c : Fin n → ℕ)
     (d b : ℕ) (hd : 1 ≤ d) (hb : b = esBound c d) (hb0 : 0 < b) (a : ℕ) :
     IsGreatest (codeDimensions F (m + 1) (rowCone c b) (d + 1)) a ↔
-      IsGreatest (codeDimensions F m c d) a := by
-  sorry
+      IsGreatest (codeDimensions F m c d) a :=
+  rowCone_optimum F m c d b hd hb hb0 a
 
 /-- **arXiv:2608.08478v2, Corollary 10.** For every `t ≥ 0`, `𝓔_t` is a Ferrers diagram with
 `t + 5` rows, `ν_min(𝓔_t, t + 3) = 12`, and `κ_{𝔽₂}(𝓔_t, t + 3) = 11`. -/
 theorem diagramFamily_result (t : ℕ) :
     IsFerrersDiagram (t + 5) (diagramFamily t) ∧ esBound (diagramFamily t) (t + 3) = 12 ∧
-      IsGreatest (codeDimensions (ZMod 2) (t + 5) (diagramFamily t) (t + 3)) 11 := by
-  sorry
+      IsGreatest (codeDimensions (ZMod 2) (t + 5) (diagramFamily t) (t + 3)) 11 :=
+  family_result t
 
 /-- **arXiv:2608.08478v2, Corollary 10, the transposed diagrams** (and, at `t = 0`, Remark 7:
 the transposed diagram `(6, 4, 4, 4, 4)` of `E`). For every `t ≥ 0`, the transpose of `𝓔_t` is
@@ -108,8 +108,8 @@ theorem conjugate_diagramFamily_result (t : ℕ) :
     IsFerrersDiagram (6 + 12 * t) (conjugateDiagram (t + 5) (diagramFamily t)) ∧
       esBound (conjugateDiagram (t + 5) (diagramFamily t)) (t + 3) = 12 ∧
       IsGreatest (codeDimensions (ZMod 2) (6 + 12 * t)
-        (conjugateDiagram (t + 5) (diagramFamily t)) (t + 3)) 11 := by
-  sorry
+        (conjugateDiagram (t + 5) (diagramFamily t)) (t + 3)) 11 :=
+  conjugate_family_result t
 
 /-- **arXiv:2608.08478v2, Corollary 11, first sentence.** For every minimum rank distance
 `d ≥ 3` there is a Ferrers diagram for which the Etzion–Silberstein bound is not attained over
@@ -118,8 +118,8 @@ dimension below the bound. (The corollary's second sentence, on irreducible pair
 stated here.) -/
 theorem esBound_not_attained_every_distance (d : ℕ) (hd : 3 ≤ d) :
     ∃ (m n : ℕ) (c : Fin n → ℕ), IsFerrersDiagram m c ∧
-      ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d := by
-  sorry
+      ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d :=
+  not_attained_every_distance d hd
 
 /-- **arXiv:2608.08478v2, Remark 8.** The two smaller diagrams of the family attain their
 bounds over `𝔽₂` at distance `3`: both are Ferrers diagrams, `ν_min(E₄, 3) = 2 = κ_{𝔽₂}(E₄, 3)` and
@@ -127,7 +127,7 @@ bounds over `𝔽₂` at distance `3`: both are Ferrers diagrams, `ν_min(E₄, 
 theorem smaller_diagrams_attain :
     IsFerrersDiagram 3 diagramE4 ∧ IsFerrersDiagram 4 diagramE5 ∧
     esBound diagramE4 3 = 2 ∧ IsGreatest (codeDimensions (ZMod 2) 3 diagramE4 3) 2 ∧
-    esBound diagramE5 3 = 6 ∧ IsGreatest (codeDimensions (ZMod 2) 4 diagramE5 3) 6 := by
-  sorry
+    esBound diagramE5 3 = 6 ∧ IsGreatest (codeDimensions (ZMod 2) 4 diagramE5 3) 6 :=
+  smaller_attain
 
 end CounterexampleEtzion
