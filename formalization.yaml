@@ -157,7 +157,8 @@ automation:
         IsReducible, tested intermediate claims with exact arithmetic outside the repository,
         and wrote the proofs (the gluing lemma, Proposition 3.1 of Couvée and Neri, the descent
         to a diagram with no incoming edge, and the assembly); an Opus 5.5 subagent proved the
-        two lemmas on diagrams padded with empty columns.
+        two lemmas on diagrams padded with empty columns; Opus 5.5 ran the in-harness statement
+        audit.
       cost:
         wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to a first commit A (one agent session on 2026-12-03), then, for the rank distributions, a feasibility test of under an hour and about 1 hour from the owner's go-ahead to a commit A, then a second Codex audit of under 5 minutes before a commit A; then, for the irreducible pair and the puncturing-inclusion instance, proof work outside the repository of under an hour as a feasibility test and about 1 hour from the owner's go-ahead to the final commit A (2026-12-04)"
         spend_usd: "not tracked"
@@ -167,13 +168,14 @@ automation:
       models: ["gpt-6.2-sol"]
       framework: "Codex CLI"
       tool_setup: >-
-        Version 2 only: three read-only, different-family statement audits (codex exec --sandbox
+        Version 2 only: four read-only, different-family statement audits (codex exec --sandbox
         read-only), each with the same audit prompt as the in-harness audit it accompanied (the
         first version 2 statements, then the rank distributions, then the rank distributions again
         after its first verdict there, a FAIL on metadata only, with one sentence of the prompt
-        updated to say the proofs were written); it wrote no Lean.
+        updated to say the proofs were written; then the irreducible pair and the
+        puncturing–inclusion instance, once, after the proofs were committed); it wrote no Lean.
       cost:
-        wall_time: "under 15 minutes for each of the three audits"
+        wall_time: "under 15 minutes for each of the four audits"
         spend_usd: "not tracked"
         hardware: "local machine (Apple silicon laptop)"
       prompting_notes: "Started by the Orchestrator at the owner's request."
@@ -310,7 +312,7 @@ fidelity:
     only d >= 1.
 
 review:
-  status: "self-assessed; independent statement audits passed for version 1 (same model family) and for version 2 (same family, every round; a different family for the rounds up to the rank distributions, on a second run after a first FAIL on metadata only)"
+  status: "self-assessed; independent statement audits passed for version 1 (same model family) and for version 2 (a different model of the same family in every round; and a different family in every round, for the rank distributions on a second run after a first FAIL on metadata only)"
   reviewers:
     - "none"
   notes: >-
@@ -360,7 +362,13 @@ review:
     two codes in (28). When it ran, the proofs of the two theorems were not yet in the
     repository, as its prompt said. Challenge.lean is 333 lines, over the template's target of
     300 and under Palomar's limit of 1,000; the owner accepted this, and audited text was not
-    trimmed to get under the target. The pin records these audits. These are audits by
+    trimmed to get under the target. Codex CLI with gpt-6.2-sol (high reasoning, per its log;
+    its reply says "not reported"), a different family, read-only, was run once on this round,
+    after the proofs and this metadata were committed (commit 4e4aa61), with the same prompt
+    except one sentence saying that the proofs are written: PASS with no blocking fidelity issue
+    and no new divergence; it recomputed the cuts of the source's example for (30). Following
+    its suggestion, the description in .zenodo.json now also names the Introduction's
+    description of E among what is not proved. The pin records these audits. These are audits by
     models, not peer review.
 
 alignment:
