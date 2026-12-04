@@ -159,10 +159,12 @@ fidelity:
     distance at least d has dimension below the bound. (15) Like main_result, diagramFamily_result,
     conjugate_diagramFamily_result and smaller_diagrams_attain also state that their diagrams are
     Ferrers diagrams, with explicit row counts, which the paper leaves implicit. (16) In (9): when
-    some c j > m, or c is not monotone, esBound c d is no longer the dot count of an actual
-    diagram but is still an upper bound; in rowCone_isGreatest_iff the row count m is not tied to
-    c. (17) conjugateDiagram m c is the transpose only when c is antitone with c j <= m; it is
-    applied only to diagramFamily t. The bound of the transposed family is stated directly, not
+    some c j > m, the actual support clips that column at m rows, so esBound c d may exceed the
+    count of available positions but is still an upper bound; heights that are not monotone but
+    fit in m rows still give a literal dot count of the top-aligned array. In
+    rowCone_isGreatest_iff the row count m is not tied to c. (17) conjugateDiagram m c is the
+    transpose of the support whenever the heights, clipped at m, are antitone; it is applied
+    only to diagramFamily t. The bound of the transposed family is stated directly, not
     through the paper's remark that transposition interchanges the cuts. (18) The bound and
     Proposition 9 are stated for any field, including infinite ones; the 2009 source works over
     finite fields, and the paper's Proposition 9 says "a field". (19) Remark 7's clause that the
@@ -170,10 +172,12 @@ fidelity:
     irreducibility rests on Couvée and Neri. (20) In main_result, Module.finrank (ZMod 2) C uses
     the ZMod-module structure found through AddSubgroupClass.instZModModule; the binary theorems
     stated through codeDimensions use Submodule.module. The two structures are equal, so the
-    meaning is the same.
+    meaning is the same. (21) Remark 8's conclusion that n = 6 is the smallest failing
+    instance of the family E_n follows from smaller_diagrams_attain together with main_result;
+    it has no declaration of its own.
 
 review:
-  status: "self-assessed; independent statement audits passed for version 1 and version 2 (same model family as the drafter)"
+  status: "self-assessed; independent statement audits passed for version 1 (same model family) and version 2 (same family and a different family)"
   reviewers:
     - "none"
   notes: >-
@@ -183,8 +187,12 @@ review:
     2026-12-03: PASS for all definitions and theorems, with no blocking fidelity issue; auditor
     Fable 5.2 (claude-fable-5-2) in a fresh-context, read-only Claude Code subagent given only
     the audit prompt (statement-auditor role, the audited files and the paper's LaTeX source);
-    drafter Opus 5.5 (claude-opus-5-5); its suggested divergences are (15)-(20). Both audits are
-    by a different model of the same family as the drafter, and are not peer review.
+    drafter Opus 5.5 (claude-opus-5-5); its suggested divergences are (15)-(20). A second version 2
+    audit, 2026-12-03, by a different model family: PASS with no blocking fidelity issue; Codex
+    CLI with gpt-6.2-sol (high reasoning, as its configuration and log report; its reply says
+    "not reported"), run read-only (codex exec --sandbox read-only) with the same audit prompt;
+    its suggested divergences are (16), (17) as tightened, and (21). These are audits by models,
+    not peer review.
 
 alignment:
   namespace: "CounterexampleEtzion"
