@@ -1,6 +1,6 @@
 {
-  "challenge_sha256": "296f6c1f54b512210c56ce17cf5c766a37eda302038d8338ef7064290756cf9c",
+  "challenge_sha256": "1ddcfbaba5bbf31a3e772e268c4abdb99887be65b37e89a78c233ae4eac7de03",
   "comparator_sha256": "f53a79ea22920d5fb3d3ed80528eb71857c45333007eb458eddf82ae92ac72ae",
-  "auditor": "Fable 5.2 (claude-fable-5-2), fresh-context read-only Claude Code subagent; drafter Opus 5.5 (claude-opus-5-5), same family; version 2 statement PASS 2026-12-03",
-  "recorded_utc": "2026-12-04T01:03:00Z"
+  "auditor": "Fable 5.2 (claude-fable-5-2), fresh-context read-only Claude Code subagent; drafter Opus 5.5 (claude-opus-5-5), same family; version 2 statement after the conjugateDiagram docstring-only change, PASS 2026-12-03",
+  "recorded_utc": "2026-12-04T01:16:05Z"
 }

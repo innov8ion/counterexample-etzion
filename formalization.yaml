@@ -174,7 +174,10 @@ fidelity:
     stated through codeDimensions use Submodule.module. The two structures are equal, so the
     meaning is the same. (21) Remark 8's conclusion that n = 6 is the smallest failing
     instance of the family E_n follows from smaller_diagrams_attain together with main_result;
-    it has no declaration of its own.
+    it has no declaration of its own. (22) esBound_not_attained_every_distance is existential and
+    does not name its diagram; the paper's proof, and this proof, take E_(d-3). It states
+    non-attainment as "every achievable dimension is below the bound", which is equivalent to
+    the optimum being below the bound, a different form from the IsGreatest statements.
 
 review:
   status: "self-assessed; independent statement audits passed for version 1 (same model family) and version 2 (same family and a different family)"
@@ -191,8 +194,14 @@ review:
     audit, 2026-12-03, by a different model family: PASS with no blocking fidelity issue; Codex
     CLI with gpt-6.2-sol (high reasoning, as its configuration and log report; its reply says
     "not reported"), run read-only (codex exec --sandbox read-only) with the same audit prompt;
-    its suggested divergences are (16), (17) as tightened, and (21). These are audits by models,
-    not peer review.
+    its suggested divergences are (16), (17) as tightened, and (21). The Codex audit was of the
+    text before a docstring-only change: the conjugateDiagram docstring now says "For Ferrers
+    diagrams" before its sentence on transposition, as Codex suggested; no statement changed
+    (check-statements.sh: the 22 constants are identical). A third version 2 audit,
+    2026-12-03, of the text after that change: PASS with no blocking fidelity issue; auditor
+    Fable 5.2 (claude-fable-5-2) in a fresh-context, read-only Claude Code subagent, same
+    prompt; drafter Opus 5.5; its suggested divergence is (22). The pin records this audit.
+    These are audits by models, not peer review.
 
 alignment:
   namespace: "CounterexampleEtzion"

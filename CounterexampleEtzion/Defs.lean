@@ -84,8 +84,8 @@ def diagramFamily (t : ℕ) : Fin (6 + 12 * t) → ℕ := fun j =>
 
 /-- The transposed (conjugate) diagram: for a diagram with `m` rows and column heights `c`,
 the diagram whose column `i` (for `i < m`) has height the number of dots in row `i`, that is,
-the number of columns `j` with `i < c j`. Matrix transposition maps matrices supported on `c`
-to matrices supported on it. -/
+the number of columns `j` with `i < c j`. For Ferrers diagrams, matrix transposition maps
+matrices supported on `c` to matrices supported on it. -/
 def conjugateDiagram {n : ℕ} (m : ℕ) (c : Fin n → ℕ) : Fin m → ℕ := fun i =>
   (Finset.univ.filter fun j : Fin n => (i : ℕ) < c j).card
 
