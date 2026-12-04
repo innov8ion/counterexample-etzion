@@ -238,9 +238,10 @@ other direction of Theorem 7.5. Its displayed formula for the cuts is smaller by
 than its own remark and example, which agree with the paper and with `esCut` here
 (`fidelity.divergences` in [`formalization.yaml`](formalization.yaml)).
 
-Not formalized from the paper: that the two pairs it calls irreducible, citing Couvée and Neri,
-are irreducible: `(F₆, 3)` in Remark 7, and `E` itself in the Introduction. Their bounds and
-optima are proved.
+Not formalized from the paper: that the diagrams it calls irreducible, after Couvée and Neri, are
+irreducible. It does so in three places: `(F₆, 3)` in Remark 7; `E` itself in the Introduction;
+and "the irreducible family" `E_n` in Remark 8, which contains `(3, 3, 1, 1)`, `(4, 4, 4, 1, 1)`
+and `E`. The bounds and optima of these four diagrams are proved.
 
 ## Credits
 

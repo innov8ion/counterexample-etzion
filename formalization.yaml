@@ -87,9 +87,11 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete for the paper's results, except that two pairs the paper calls irreducible, citing
-    Couvée and Neri (arXiv:2604.27868v1), are not proved irreducible here: (F_6, 3) in Remark 7
-    and E itself in the Introduction. Version 1 (registered):
+    Complete for the paper's results, except that the diagrams the paper calls irreducible, a
+    notion and results of Couvée and Neri (arXiv:2604.27868v1), are not proved irreducible here.
+    The paper does so in three places: (F_6, 3) in Remark 7, E itself in the Introduction, and
+    "the irreducible family" E_n in Remark 8, which contains (3,3,1,1), (4,4,4,1,1) and E.
+    Version 1 (registered):
     Theorem 1 in full (E is a Ferrers diagram, its bound at distance 3 is 12, a binary code of
     dimension 11 exists, and every such code has dimension at most 11) and Corollary 6, that the
     Etzion–Silberstein conjecture is false. The computational parts (classification of binary
@@ -122,8 +124,10 @@ status:
     3.12, Corollary 3.13, Theorem 6.6 and the other direction of Theorem 7.5. The paper proves
     the second sentence of Corollary 11 by citing Corollary 3.13; the proof here does not follow
     that citation and is the formalization's own (fidelity.divergences, (31)). Not formalized
-    from the paper: the clause of Remark 7 that (F_6, 3) is irreducible, and the Introduction's
-    description of E as an irreducible diagram, both taken from Couvée and Neri.
+    from the paper: the clause of Remark 7 that (F_6, 3) is irreducible, the Introduction's
+    description of E as an irreducible diagram, and Remark 8's description of the family E_n,
+    which contains (3,3,1,1), (4,4,4,1,1) and E, as "the irreducible family"; all three are
+    taken from Couvée and Neri.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -231,11 +235,15 @@ fidelity:
     only to diagramFamily t. The bound of the transposed family is stated directly, not
     through the paper's remark that transposition interchanges the cuts. (18) The bound and
     Proposition 9 are stated for any field, including infinite ones; the 2009 source works over
-    finite fields, and the paper's Proposition 9 says "a field". (19) Remark 7 calls (F_6, 3) an
-    irreducible pair of Couvée and Neri, and the Introduction calls E "the irreducible diagram
-    E_6" isolated by them. The bounds and optima of both are proved (main_result;
-    conjugate_diagramFamily_result at t = 0); that the two pairs are irreducible is not proved
-    here, although IsReducible could now state it. (20) In main_result and the three rank-distribution theorems, Module.finrank (ZMod 2) C uses
+    finite fields, and the paper's Proposition 9 says "a field". (19) The paper calls diagrams
+    irreducible in three places: Remark 7 calls (F_6, 3) an irreducible pair of Couvée and Neri;
+    the Introduction calls E "the irreducible diagram E_6" isolated by them; and Remark 8 calls
+    E_n = (n-1, ..., n-1, 1, 1) "the irreducible family", which contains E_4 = (3,3,1,1),
+    E_5 = (4,4,4,1,1) and E_6 = E. The bounds and optima of F_6, E, E_4 and E_5 are proved
+    (conjugate_diagramFamily_result at t = 0; main_result; smaller_diagrams_attain); that any of
+    these diagrams is irreducible is not proved here, although IsReducible could now state it.
+    (20) In main_result, the three rank-distribution theorems and
+    puncturingInclusion_instance_false (for both of its codes), Module.finrank (ZMod 2) C uses
     the ZMod-module structure found through AddSubgroupClass.instZModModule; the binary theorems
     stated through codeDimensions use Submodule.module. The two structures are equal, so the
     meaning is the same. (21) Remark 8's conclusion that n = 6 is the smallest failing
