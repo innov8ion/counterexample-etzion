@@ -1,6 +1,6 @@
 {
   "challenge_sha256": "2dda0c3a4b74cf10e3960622b1df13103d9b1a5207009fea5626f5502ea68efd",
   "comparator_sha256": "b0342a859cbbe2fc11681490b7c04437de603c8e3bd37458d204a68081945d99",
-  "auditor": "Fable 5.2 (claude-fable-5-2), fresh-context read-only Claude Code subagent, PASS; and Codex CLI gpt-6.2-sol, read-only, different family, all statements passed (FAIL only on metadata written for the finished state); drafter Opus 5.5 (claude-opus-5-5); version 2 with rank distributions, 2026-12-04",
-  "recorded_utc": "2026-12-04T15:22:58Z"
+  "auditor": "Fable 5.2 (claude-fable-5-2), fresh-context read-only Claude Code subagent, PASS; and Codex CLI gpt-6.2-sol, read-only, different family: first run FAIL on metadata only (all statements passed), second run on a7130a6 PASS; drafter Opus 5.5 (claude-opus-5-5); version 2 with rank distributions, 2026-12-04",
+  "recorded_utc": "2026-12-04T17:40:50Z"
 }
