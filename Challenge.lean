@@ -12,9 +12,11 @@ public import Mathlib.Data.Fin.VecNotation
 
 Formal statement of arXiv:2608.08478v2 (J. Prajapati): Theorem 1 and Corollary 6 (version 1
 of this formalization), and, added in version 2, the Etzion–Silberstein bound the paper cites,
-Proposition 9 (row-cone propagation), Corollaries 10 and 11 (the first sentence),
-Remarks 7 and 8, and the rank distributions of the explicit codes of Section 6, after
-Corollary 10 and of Remark 8.
+Proposition 9 (row-cone propagation), Corollaries 10 and 11,
+Remarks 7 and 8, the rank distributions of the explicit codes of Section 6, after
+Corollary 10 and of Remark 8, the second sentence of Corollary 11 (an irreducible pair, in the
+sense of Couvée and Neri, arXiv:2604.27868v1), and the failure of the `(5, 3, 𝔽₂)` instance of
+their puncturing–inclusion MRD conjecture (Section 6).
 
 Conventions (paper, Section 2): a Ferrers diagram is given by its column heights `c`; dots are
 top-aligned and heights are nonincreasing from left to right, so position `(i, j)` (rows and
@@ -164,6 +166,28 @@ def genE5 : Fin 6 → Matrix (Fin 4) (Fin 5) (ZMod 2) :=
 noncomputable def codeE5 : Submodule (ZMod 2) (Matrix (Fin 4) (Fin 5) (ZMod 2)) :=
   Submodule.span (ZMod 2) (Set.range genE5)
 
+/-- The pair `(𝒟, d)` is reducible in the sense of Couvée and Neri (arXiv:2604.27868v1,
+Definitions 3.2 and 3.4), for a diagram `𝒟` given by column heights `c` with no empty column, as
+`IsFerrersDiagram` requires: some Ferrers diagram `𝒟'` that differs from `𝒟` in one cell has
+`𝒟' →_d 𝒟`. By Definition 3.2, for `𝒟'` smaller by a removable cell this means
+`ν_min(𝒟', d) = ν_min(𝒟, d)`, and for `𝒟'` larger by an addable cell it means that the bounds
+differ, which by Proposition 3.1 there is `ν_min(𝒟', d) = ν_min(𝒟, d) + 1`. The three cases: the
+bottom cell of column `j` is removed; a cell is added below column `j`; a column of height `1` is
+added on the right. `Antitone` says that the neighbour `𝒟'` is again a Ferrers diagram. The
+neighbour may have one more row than `𝒟` (a cell added below column `0`) or one more column: the
+source allows `𝒟'` of any order. A cell removed from a last column of height `1` leaves a zero
+height, which no cut counts. The cuts in `esBound` are the source's as its remark and example
+give them (the cells left after deleting the first `j` columns and the first `d - 1 - j` rows),
+not as its displayed formula does, whose terms are `c_i - d + j` where `esCut` has
+`c_i - d + j + 1`. -/
+def IsReducible {n : ℕ} (c : Fin n → ℕ) (d : ℕ) : Prop :=
+  (∃ j : Fin n, 0 < c j ∧ Antitone (Function.update c j (c j - 1)) ∧
+      esBound (Function.update c j (c j - 1)) d = esBound c d) ∨
+  (∃ j : Fin n, Antitone (Function.update c j (c j + 1)) ∧
+      esBound (Function.update c j (c j + 1)) d = esBound c d + 1) ∨
+  (Antitone (Fin.snoc c 1 : Fin (n + 1) → ℕ) ∧
+      esBound (Fin.snoc c 1 : Fin (n + 1) → ℕ) d = esBound c d + 1)
+
 /-- **arXiv:2608.08478v2, Theorem 1 and its Corollary.** For the Ferrers diagram
 `E = (5, 5, 5, 5, 1, 1)` and minimum rank distance `3` over `𝔽₂`: `E` is a Ferrers diagram,
 its Etzion–Silberstein bound is `12`, some binary linear code supported on `E` with minimum
@@ -233,8 +257,8 @@ theorem conjugate_diagramFamily_result (t : ℕ) :
 /-- **arXiv:2608.08478v2, Corollary 11, first sentence.** For every minimum rank distance
 `d ≥ 3` there is a Ferrers diagram for which the Etzion–Silberstein bound is not attained over
 `𝔽₂`: every binary linear code supported on it with minimum rank distance at least `d` has
-dimension below the bound. (The corollary's second sentence, on irreducible pairs, is not
-stated here.) -/
+dimension below the bound. (The corollary's second sentence, on irreducible pairs, is
+`esBound_not_attained_irreducible` below.) -/
 theorem esBound_not_attained_every_distance (d : ℕ) (hd : 3 ≤ d) :
     ∃ (m n : ℕ) (c : Fin n → ℕ), IsFerrersDiagram m c ∧
       ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d := by
@@ -275,6 +299,35 @@ is supported on `E₅`, has dimension `6`, and has `1`, `57` and `6` members of 
 theorem codeE5_rank_distribution :
     (∀ M ∈ codeE5, SupportedOn diagramE5 M) ∧ Module.finrank (ZMod 2) codeE5 = 6 ∧
       rankCount codeE5 0 = 1 ∧ rankCount codeE5 3 = 57 ∧ rankCount codeE5 4 = 6 := by
+  sorry
+
+/-- **arXiv:2608.08478v2, Section 6, after the Corollary: the `(n, d, 𝔽) = (5, 3, 𝔽₂)` instance of
+the puncturing–inclusion MRD conjecture fails.** Conjecture 7.4 of Couvée and Neri
+(arXiv:2604.27868v1) says: for `1 < d < n` and a finite field `𝔽` there is an
+`[n × (n-1), n(n-d), d]` MRD code whose puncturing on one row is contained in an
+`[(n-1) × (n-1), (n-1)(n-d+1), d-1]` MRD code. For `n = 5` and `d = 3` that is a code of `5 × 4`
+matrices of dimension `5 · 2 = 10` and minimum rank distance `3`, and a code of `4 × 4` matrices
+of dimension `4 · 3 = 12` and minimum rank distance `2`. No such pair exists over `𝔽₂`, whichever
+row `r` is punctured: `M.submatrix r.succAbove id` is `M` with row `r` deleted. The minimum rank
+distances are asked to be at least `3` and `2`, not exactly; that admits more pairs, so it makes
+the negation stronger. -/
+theorem puncturingInclusion_instance_false :
+    ¬ ∃ (C₁ : Submodule (ZMod 2) (Matrix (Fin 5) (Fin 4) (ZMod 2)))
+        (C₂ : Submodule (ZMod 2) (Matrix (Fin 4) (Fin 4) (ZMod 2))) (r : Fin 5),
+      MinRankAtLeast C₁ 3 ∧ Module.finrank (ZMod 2) C₁ = 10 ∧
+      MinRankAtLeast C₂ 2 ∧ Module.finrank (ZMod 2) C₂ = 12 ∧
+      ∀ M ∈ C₁, M.submatrix r.succAbove id ∈ C₂ := by
+  sorry
+
+/-- **arXiv:2608.08478v2, Corollary 11, second sentence.** For every minimum rank distance
+`d ≥ 3` there is an irreducible Ferrers-diagram pair for which the Etzion–Silberstein bound is
+not attained over `𝔽₂`: a Ferrers diagram `c` such that `(c, d)` is not reducible and every binary
+linear code supported on `c` with minimum rank distance at least `d` has dimension below the
+bound. The diagram is not named: this states existence, as the corollary does. The proof does not
+follow the paper's citation of Couvée and Neri's Corollary 3.13; see `formalization.yaml`. -/
+theorem esBound_not_attained_irreducible (d : ℕ) (hd : 3 ≤ d) :
+    ∃ (m n : ℕ) (c : Fin n → ℕ), IsFerrersDiagram m c ∧ ¬ IsReducible c d ∧
+      ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d := by
   sorry
 
 end CounterexampleEtzion

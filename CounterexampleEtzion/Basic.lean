@@ -8,6 +8,8 @@ public import CounterexampleEtzion.Lemmas.Family
 public import CounterexampleEtzion.Lemmas.Conjugate
 public import CounterexampleEtzion.Lemmas.Small
 public import CounterexampleEtzion.Lemmas.RankDist
+public import CounterexampleEtzion.Lemmas.Puncture
+public import CounterexampleEtzion.Lemmas.Irreducible
 
 public section
 
@@ -161,5 +163,39 @@ theorem smaller_attain :
   · rintro k ⟨C, h1, h2, rfl⟩
     have := finrank_le_esBound_of_code (ZMod 2) diagramE5 (by norm_num) C h1 h2
     rwa [esBound_diagramE5] at this
+
+/-- The `(5, 3, 𝔽₂)` instance of the puncturing–inclusion MRD conjecture
+(arXiv:2604.27868v1, Conjecture 7.4) fails, by gluing and `upper_bound`. -/
+theorem puncturing_inclusion_instance_false :
+    ¬ ∃ (C₁ : Submodule (ZMod 2) (Matrix (Fin 5) (Fin 4) (ZMod 2)))
+        (C₂ : Submodule (ZMod 2) (Matrix (Fin 4) (Fin 4) (ZMod 2))) (r : Fin 5),
+      MinRankAtLeast C₁ 3 ∧ Module.finrank (ZMod 2) C₁ = 10 ∧
+      MinRankAtLeast C₂ 2 ∧ Module.finrank (ZMod 2) C₂ = 12 ∧
+      ∀ M ∈ C₁, M.submatrix r.succAbove id ∈ C₂ :=
+  no_puncturing_pair upper_bound
+
+/-- Corollary 11, second sentence: an irreducible pair on which the bound is not attained. -/
+theorem not_attained_irreducible (d : ℕ) (hd : 3 ≤ d) :
+    ∃ (m n : ℕ) (c : Fin n → ℕ), IsFerrersDiagram m c ∧ ¬ IsReducible c d ∧
+      ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d :=
+  exists_irreducible_not_attained d hd
+
+/-- `IsReducible` is not vacuous: the `3 × 4` rectangle is a Ferrers diagram and is reducible at
+distance `3`, by a cell added below its first column (the bound rises from `4` to `5`). With
+`not_attained_irreducible`, both `IsReducible` and its negation hold somewhere. -/
+theorem isReducible_satisfiable :
+    IsFerrersDiagram 3 ![3, 3, 3, 3] ∧ IsReducible ![3, 3, 3, 3] 3 := by
+  refine ⟨⟨?_, by decide, ⟨0, rfl⟩⟩, Or.inr (Or.inl ⟨0, ?_, ?_⟩)⟩
+  · intro a b h
+    revert a b
+    decide
+  · intro a b h
+    revert a b
+    decide
+  · have h1 : esBound ![3, 3, 3, 3] 3 = 4 :=
+      le_antisymm ((ciInf_le (OrderBot.bddBelow _) 0).trans (by decide)) (le_ciInf (by decide))
+    have h2 : esBound (Function.update ![3, 3, 3, 3] 0 (![3, 3, 3, 3] 0 + 1)) 3 = 5 :=
+      le_antisymm ((ciInf_le (OrderBot.bddBelow _) 0).trans (by decide)) (le_ciInf (by decide))
+    rw [h1, h2]
 
 end CounterexampleEtzion

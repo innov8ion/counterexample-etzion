@@ -15,11 +15,13 @@ project:
     row and b one-dot columns are added and the distance goes up by one; an infinite family of
     diagrams E_t, and their transposes, with bound 12 and binary optimum exactly 11 at distance
     t + 3 for every t (Corollary 10); hence, for every distance d >= 3, a Ferrers diagram whose
-    bound is not attained over the binary field (Corollary 11); the remarks that the smaller
-    diagrams (3,3,1,1) and (4,4,4,1,1) attain their bounds (Remark 8); and the rank
-    distributions of the paper's explicit codes: 605, 1098 and 344 codewords of rank 3, 4 and 5
-    in the dimension-11 code on E, the same counts at ranks t + 3, t + 4 and t + 5 in the
-    recursive codes on E_t, and 57 and 6 codewords of rank 3 and 4 in the code on (4,4,4,1,1).
+    bound is not attained over the binary field, which can be chosen irreducible in the sense of
+    Couvée and Neri (Corollary 11); the remarks that the smaller diagrams (3,3,1,1) and
+    (4,4,4,1,1) attain their bounds (Remark 8); the rank distributions of the paper's explicit
+    codes: 605, 1098 and 344 codewords of rank 3, 4 and 5 in the dimension-11 code on E, the same
+    counts at ranks t + 3, t + 4 and t + 5 in the recursive codes on E_t, and 57 and 6 codewords
+    of rank 3 and 4 in the code on (4,4,4,1,1); and the failure over the binary field of the
+    instance n = 5, d = 3 of Couvée and Neri's puncturing–inclusion MRD conjecture (Section 6).
   authors:
     - "David I. Goldstick"
   license: "Apache-2.0"
@@ -55,11 +57,22 @@ sources:
     authors:
       - "H. Beeloo-Sauerbier Couvée"
       - "A. Neri"
-    id: "arXiv:2604.27868"
+    id: "arXiv:2604.27868v1"
     type: "article"
-    location: "https://arxiv.org/abs/2604.27868"
+    location: "https://arxiv.org/abs/2604.27868v1"
     relationship: "background"
-    note: "Source of the irreducibility notions and the puncturing-inclusion MRD conjecture that the paper's Corollary 11 (second sentence) and Section 6 rely on; those parts are not formalized."
+    note: "Source of the notion of a reducible pair (Definitions 3.2 and 3.4) and of the puncturing-inclusion MRD conjecture (Conjecture 7.4), which the paper's Corollary 11 and Section 6 rely on; Challenge.lean restates the first as IsReducible and the instance n = 5, d = 3 of the second. Proved here as lemmas: Proposition 3.1, over any field, and the direction of Theorem 7.5 that the paper's Section 6 needs (from a pair as in the conjecture to a code on the diagram). Not formalized: Propositions 3.10 and 3.12, Corollary 3.13, Theorem 6.6 and the other direction of Theorem 7.5. This paper as a whole is not formalized."
+    license: "unknown"
+    author_endorsement: "n/a"
+  - title: "Maximal Ferrers diagram codes: constructions and genericity considerations"
+    authors:
+      - "J. Antrobus"
+      - "H. Gluesing-Luerssen"
+    id: "doi:10.1109/TIT.2019.2926256"
+    type: "article"
+    location: "https://doi.org/10.1109/TIT.2019.2926256"
+    relationship: "background"
+    note: "Couvée and Neri cite this article for their Proposition 3.1, which they state without proof. The proof of that proposition here was written for this formalization and was not taken from the article."
     license: "unknown"
     author_endorsement: "n/a"
 
@@ -74,8 +87,9 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete for every result of the paper about Etzion–Silberstein bounds and optima, except
-    the parts that rely on Couvée and Neri's irreducibility theory. Version 1 (registered):
+    Complete for the paper's results, except that two pairs the paper calls irreducible, citing
+    Couvée and Neri (arXiv:2604.27868v1), are not proved irreducible here: (F_6, 3) in Remark 7
+    and E itself in the Introduction. Version 1 (registered):
     Theorem 1 in full (E is a Ferrers diagram, its bound at distance 3 is 12, a binary code of
     dimension 11 exists, and every such code has dimension at most 11) and Corollary 6, that the
     Etzion–Silberstein conjecture is false. The computational parts (classification of binary
@@ -86,20 +100,30 @@ status:
     for any column heights (Etzion–Silberstein 2009, Theorem 1, which the paper cites);
     Proposition 9, row-cone propagation of the bound and of the optimum, over any field;
     Corollary 10, bound 12 and binary optimum 11 for the family E_t at distance t + 3 and for the
-    transposed diagrams; the first sentence of Corollary 11, a Ferrers diagram whose bound is
-    not attained over the binary field at every distance d >= 3; Remark 7 (the transposed
-    diagram (6,4,4,4,4), the case t = 0 of the transposed family); and Remark 8 (the diagrams
-    (3,3,1,1) and (4,4,4,1,1) attain their bounds over the binary field at distance 3); and the
+    transposed diagrams; Corollary 11, at every distance d >= 3 a Ferrers diagram whose bound is
+    not attained over the binary field (first sentence), which can be chosen so that the pair is
+    irreducible in the sense of Couvée and Neri (second sentence); Remark 7 (the transposed
+    diagram (6,4,4,4,4), the case t = 0 of the transposed family, has binary optimum 11 against
+    the bound 12); Remark 8 (the diagrams (3,3,1,1) and (4,4,4,1,1) attain their bounds over the
+    binary field at distance 3); the sentence after the Corollary of Section 6, that the instance
+    (n, d, F) = (5, 3, F_2) of Couvée and Neri's puncturing–inclusion MRD conjecture
+    (their Conjecture 7.4) fails; and the
     rank distributions of the paper's explicit codes, for the code of Section 6 on E
     (0^1 3^605 4^1098 5^344), for the recursively constructed codes after Corollary 10 on E_t
     (0^1 (t+3)^605 (t+4)^1098 (t+5)^344, for every t), and for the code of Remark 8 on
     (4,4,4,1,1) (0^1 3^57 4^6). The exact ranks of the codewords of the first and third are
     checked in Lean's kernel by decide +kernel against certificates; those of the recursive
-    codes follow by induction, each step raising every nonzero rank by exactly one. Not
-    formalized: the second sentence of Corollary 11 (an irreducible pair can be chosen) and the
-    consequence for the puncturing–inclusion MRD conjecture, both of which rest on results of
-    Couvée and Neri (arXiv:2604.27868); and the paper's minimality claim beyond what Remark 8
-    states.
+    codes follow by induction, each step raising every nonzero rank by exactly one. Results of
+    Couvée and Neri: their paper is not formalized. Two of its results are proved here as
+    lemmas, because the paper's arguments use them: Proposition 3.1 (a bound-attaining code is
+    carried along an edge between diagrams that differ in one cell), over any field, and the
+    direction of Theorem 7.5 that Section 6 needs (a pair of codes as in Conjecture 7.4 gives a
+    bound-attaining code on the diagram, here E). Not formalized: their Propositions 3.10 and
+    3.12, Corollary 3.13, Theorem 6.6 and the other direction of Theorem 7.5. The paper proves
+    the second sentence of Corollary 11 by citing Corollary 3.13; the proof here does not follow
+    that citation and is the formalization's own (fidelity.divergences, (31)). Not formalized
+    from the paper: the clause of Remark 7 that (F_6, 3) is irreducible, and the Introduction's
+    description of E as an irreducible diagram, both taken from Couvée and Neri.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -128,7 +152,12 @@ automation:
         (tools/gen_rank_certs.py) and the assembly; Opus 5.5 subagents proved the checker's
         soundness and the induction for the recursive codes; Fable 5.2 ran the in-harness statement
         audit.
-        No proof needed a retry on a stronger model.
+        No proof needed a retry on a stronger model. Version 2, the irreducible pair and the
+        puncturing–inclusion instance (2026-12-04): Fable 5.2 drafted the two statements and
+        IsReducible, tested intermediate claims with exact arithmetic outside the repository,
+        and wrote the proofs (the gluing lemma, Proposition 3.1 of Couvée and Neri, the descent
+        to a diagram with no incoming edge, and the assembly); an Opus 5.5 subagent proved the
+        two lemmas on diagrams padded with empty columns.
       cost:
         wall_time: "version 1: about 6.5 hours (one agent session on 2026-11-30, plus a short metadata update on 2026-12-01); version 2: about 1 hour to a first commit A (one agent session on 2026-12-03), then, for the rank distributions, a feasibility test of under an hour and about 1 hour from the owner's go-ahead to a commit A, then a second Codex audit of under 5 minutes before the final commit A (2026-12-04)"
         spend_usd: "not tracked"
@@ -200,9 +229,11 @@ fidelity:
     only to diagramFamily t. The bound of the transposed family is stated directly, not
     through the paper's remark that transposition interchanges the cuts. (18) The bound and
     Proposition 9 are stated for any field, including infinite ones; the 2009 source works over
-    finite fields, and the paper's Proposition 9 says "a field". (19) Remark 7's clause that the
-    irreducible pair (F_6, 3) fails is not formalized beyond the dimension statement, since
-    irreducibility rests on Couvée and Neri. (20) In main_result and the three rank-distribution theorems, Module.finrank (ZMod 2) C uses
+    finite fields, and the paper's Proposition 9 says "a field". (19) Remark 7 calls (F_6, 3) an
+    irreducible pair of Couvée and Neri, and the Introduction calls E "the irreducible diagram
+    E_6" isolated by them. The bounds and optima of both are proved (main_result;
+    conjugate_diagramFamily_result at t = 0); that the two pairs are irreducible is not proved
+    here, although IsReducible could now state it. (20) In main_result and the three rank-distribution theorems, Module.finrank (ZMod 2) C uses
     the ZMod-module structure found through AddSubgroupClass.instZModModule; the binary theorems
     stated through codeDimensions use Submodule.module. The two structures are equal, so the
     meaning is the same. (21) Remark 8's conclusion that n = 6 is the smallest failing
@@ -227,9 +258,59 @@ fidelity:
     source, whose rank distribution the paper states. (27) Remark 8 also prints a two-dimensional
     code on (3,3,1,1); smaller_diagrams_attain states only that such a code exists (optimum 2),
     and no theorem names it or states its rank distribution, which the paper does not give.
+    (28) Version 2, the puncturing–inclusion instance. puncturingInclusion_instance_false takes
+    its numbers from the statement of Conjecture 7.4 of arXiv:2604.27868v1 at n = 5, d = 3: a
+    code of 5 x 4 matrices of dimension 5 (5 - 3) = 10 and minimum rank distance 3, and a code of
+    4 x 4 matrices of dimension 4 (5 - 3 + 1) = 12 and minimum rank distance 2. "MRD" there means
+    that the dimension meets the Singleton-type bound for that size and distance, which is what
+    the two dimensions say. "Its puncturing on one row" is read as: on some row r; the negation
+    covers every row. Puncturing is deletion of row r from every matrix, M.submatrix r.succAbove
+    id. Minimum rank distance is "at least" 3 and 2, as everywhere in this repository; that
+    admits more pairs, so the negation is at least as strong. (With these dimensions the
+    Singleton-type bound forces the distances to be exactly 3 and 2, and codes with each of the
+    two parameter sets exist separately over the binary field, for example Gabidulin codes, so
+    it is the inclusion that fails; neither remark is a Lean declaration here.) The paper derives the failure from its Theorem 1 through Theorems 6.6 and
+    7.5 of that source. The proof here uses neither as a hypothesis: it proves the needed
+    direction of Theorem 7.5 directly (exists_glued_code, over any field) and then applies
+    Theorem 1. Theorem 6.6 is not needed for that direction and is not formalized. The source's
+    conjecture is for every finite field and every 1 < d < n; only this one instance is stated,
+    and no general definition of the conjecture is given. (29) Version 2, IsReducible. It
+    restates Definitions 3.2 and 3.4 of arXiv:2604.27868v1 for column heights with no empty
+    column, as IsFerrersDiagram requires and as the one theorem that uses it supplies. The
+    source's diagrams are finite sets of cells and a pair is reducible when some Ferrers diagram
+    of any order, differing in one cell, has its edge pointing in; here the neighbour is given by
+    heights: one height lowered by 1 (a removable cell, with the bound unchanged), one height
+    raised by 1 (an addable cell below an existing column, which adds a row when the column is
+    the first), or a new last column of height 1 (the remaining addable cell). Antitone says that
+    the neighbour is a Ferrers diagram. For an added cell Definition 3.2 says that the two
+    bounds differ; IsReducible says that the larger diagram's bound is one more, which is the
+    same by Proposition 3.1 of the source (the bound changes by 0 or 1 with one cell; proved here
+    as lemmas). A lowered height may become 0 in the last column; such a column contributes
+    nothing to any cut, so the bound is that of the diagram without it. The condition 0 < c j
+    keeps the truncated subtraction c j - 1 from producing a neighbour equal to the diagram. For
+    heights that have an empty column or are not nonincreasing, IsReducible is not claimed to
+    mean anything. The source's hypotheses "d a positive integer" hold in the theorem, where
+    d >= 3. (30) Version 2, the cuts in the source. Theorem 2.3 of arXiv:2604.27868v1 (the
+    Etzion–Silberstein bound) displays the cut as the sum of max{0, c_i - d + j}. Its Remark 2.4
+    (the number of cells left after deleting the first j columns and the first d - 1 - j rows)
+    and its Example 2.5 ((5,4,4,1,1), d = 3, cuts 7, 6, 6) give
+    c_i - d + j + 1, which is also the paper's formula (Section 2) and this repository's esCut.
+    The display is taken to be a misprint; IsReducible is defined with esBound, hence with the
+    remark's and the example's cuts. (31) Version 2, esBound_not_attained_irreducible. The paper
+    proves the second sentence of Corollary 11 from E_(d-3) by citing Corollary 3.13 of
+    arXiv:2604.27868v1 (a directed path from an irreducible pair of the same order) and
+    Proposition 3.1 (transport along each edge). The proof here keeps Proposition 3.1, proved
+    over any field, and replaces the citation by its own argument: for d >= 2 the number of cells
+    minus the bound never rises along an edge taken backwards, and it bounds the number of
+    columns and every height, so every backward chain from E_(d-3) ends at a diagram with no
+    incoming edge of any order. Irreducibility is therefore obtained directly in the sense of
+    Definition 3.4 (any order), without Proposition 3.12. The theorem is existential and does not
+    name its diagram, its row count or its number of columns; the corollary does not name them
+    either. The source states Proposition 3.1 for |D| >= 2 and 1 <= d <= n; the lemmas here need
+    only d >= 1.
 
 review:
-  status: "self-assessed; independent statement audits passed for version 1 (same model family) and for version 2 with its rank distributions (same family; and a different family, on a second run after a first FAIL on metadata only)"
+  status: "self-assessed; independent statement audits passed for version 1 (same model family) and for version 2 (same family, every round; a different family for the rounds up to the rank distributions, on a second run after a first FAIL on metadata only)"
   reviewers:
     - "none"
   notes: >-
@@ -265,7 +346,21 @@ review:
     is (23) as extended. That first Codex verdict is kept here as history. Codex was then run again
     the same way after the proofs and this metadata were committed, with the same prompt except one
     sentence saying that the proofs are now written: PASS with no blocking fidelity issue and no
-    further divergence; it found the metadata objection resolved. The pin records these audits. These are audits by
+    further divergence; it found the metadata objection resolved. Version 2, the irreducible pair
+    and the puncturing–inclusion instance, 2026-12-04: one definition (IsReducible) and two
+    theorems added (Challenge.lean now declares 21 definitions and 14 theorems;
+    check-statements.sh compares 37 constants, these 35 and two that Lean generates for
+    genFamily). The drafter was Fable 5.2 (claude-fable-5-2), the model that audited the earlier
+    rounds, so the in-harness audit ran on another model: Opus 5.5 (claude-opus-5-5, as its
+    harness reported), a different model of the same family, in a fresh-context, read-only Claude
+    Code subagent given only the audit prompt (statement-auditor role, the audited files, the
+    paper's LaTeX source and that of arXiv:2604.27868v1). PASS for every definition and theorem,
+    with no blocking fidelity issue; it corrected one cross-reference in status.scope, and its
+    suggestions are the mention of the Introduction in (19) and of the separate existence of the
+    two codes in (28). When it ran, the proofs of the two theorems were not yet in the
+    repository, as its prompt said. Challenge.lean is 333 lines, over the template's target of
+    300 and under Palomar's limit of 1,000; the owner accepted this, and audited text was not
+    trimmed to get under the target. The pin records these audits. These are audits by
     models, not peer review.
 
 alignment:
@@ -331,6 +426,16 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "The [E5,6,3] code of the paper's verification package has rank distribution 0^1 3^57 4^6."
+    - source: "arXiv:2608.08478v2, Section 6 (the sentence after the Corollary); arXiv:2604.27868v1, Conjecture 7.4"
+      lean: "CounterexampleEtzion.puncturingInclusion_instance_false"
+      module: "Solution"
+      status: "proved"
+      note: "The instance n = 5, d = 3 of the puncturing-inclusion MRD conjecture fails over the binary field."
+    - source: "arXiv:2608.08478v2, Corollary 11 (second sentence); arXiv:2604.27868v1, Definitions 3.2 and 3.4"
+      lean: "CounterexampleEtzion.esBound_not_attained_irreducible"
+      module: "Solution"
+      status: "proved"
+      note: "For every d >= 3, an irreducible Ferrers-diagram pair whose bound is not attained over the binary field."
 
 acknowledgements: >-
   Lean 4 and Mathlib; the Palomar agent template; TheoremRadar for listing the paper.

@@ -139,8 +139,8 @@ theorem conjugate_diagramFamily_result (t : ℕ) :
 /-- **arXiv:2608.08478v2, Corollary 11, first sentence.** For every minimum rank distance
 `d ≥ 3` there is a Ferrers diagram for which the Etzion–Silberstein bound is not attained over
 `𝔽₂`: every binary linear code supported on it with minimum rank distance at least `d` has
-dimension below the bound. (The corollary's second sentence, on irreducible pairs, is not
-stated here.) -/
+dimension below the bound. (The corollary's second sentence, on irreducible pairs, is
+`esBound_not_attained_irreducible` below.) -/
 theorem esBound_not_attained_every_distance (d : ℕ) (hd : 3 ≤ d) :
     ∃ (m n : ℕ) (c : Fin n → ℕ), IsFerrersDiagram m c ∧
       ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d :=
@@ -182,5 +182,35 @@ theorem codeE5_rank_distribution :
     (∀ M ∈ codeE5, SupportedOn diagramE5 M) ∧ dimF2mn 4 5 codeE5 = 6 ∧
       rankCount codeE5 0 = 1 ∧ rankCount codeE5 3 = 57 ∧ rankCount codeE5 4 = 6 :=
   rank_distribution_codeE5
+
+/-- **arXiv:2608.08478v2, Section 6, after the Corollary: the `(n, d, 𝔽) = (5, 3, 𝔽₂)` instance of
+the puncturing–inclusion MRD conjecture fails.** Conjecture 7.4 of Couvée and Neri
+(arXiv:2604.27868v1) says: for `1 < d < n` and a finite field `𝔽` there is an
+`[n × (n-1), n(n-d), d]` MRD code whose puncturing on one row is contained in an
+`[(n-1) × (n-1), (n-1)(n-d+1), d-1]` MRD code. For `n = 5` and `d = 3` that is a code of `5 × 4`
+matrices of dimension `5 · 2 = 10` and minimum rank distance `3`, and a code of `4 × 4` matrices
+of dimension `4 · 3 = 12` and minimum rank distance `2`. No such pair exists over `𝔽₂`, whichever
+row `r` is punctured: `M.submatrix r.succAbove id` is `M` with row `r` deleted. The minimum rank
+distances are asked to be at least `3` and `2`, not exactly; that admits more pairs, so it makes
+the negation stronger. Here
+`dimF2mn m n C` is `Module.finrank (ZMod 2) C`, as explained above. -/
+theorem puncturingInclusion_instance_false :
+    ¬ ∃ (C₁ : Submodule (ZMod 2) (Matrix (Fin 5) (Fin 4) (ZMod 2)))
+        (C₂ : Submodule (ZMod 2) (Matrix (Fin 4) (Fin 4) (ZMod 2))) (r : Fin 5),
+      MinRankAtLeast C₁ 3 ∧ dimF2mn 5 4 C₁ = 10 ∧
+      MinRankAtLeast C₂ 2 ∧ dimF2mn 4 4 C₂ = 12 ∧
+      ∀ M ∈ C₁, M.submatrix r.succAbove id ∈ C₂ :=
+  puncturing_inclusion_instance_false
+
+/-- **arXiv:2608.08478v2, Corollary 11, second sentence.** For every minimum rank distance
+`d ≥ 3` there is an irreducible Ferrers-diagram pair for which the Etzion–Silberstein bound is
+not attained over `𝔽₂`: a Ferrers diagram `c` such that `(c, d)` is not reducible and every binary
+linear code supported on `c` with minimum rank distance at least `d` has dimension below the
+bound. The diagram is not named: this states existence, as the corollary does. The proof does not
+follow the paper's citation of Couvée and Neri's Corollary 3.13; see `formalization.yaml`. -/
+theorem esBound_not_attained_irreducible (d : ℕ) (hd : 3 ≤ d) :
+    ∃ (m n : ℕ) (c : Fin n → ℕ), IsFerrersDiagram m c ∧ ¬ IsReducible c d ∧
+      ∀ k ∈ codeDimensions (ZMod 2) m c d, k < esBound c d :=
+  not_attained_irreducible d hd
 
 end CounterexampleEtzion

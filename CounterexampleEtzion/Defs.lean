@@ -156,4 +156,26 @@ def genE5 : Fin 6 → Matrix (Fin 4) (Fin 5) (ZMod 2) :=
 noncomputable def codeE5 : Submodule (ZMod 2) (Matrix (Fin 4) (Fin 5) (ZMod 2)) :=
   Submodule.span (ZMod 2) (Set.range genE5)
 
+/-- The pair `(𝒟, d)` is reducible in the sense of Couvée and Neri (arXiv:2604.27868v1,
+Definitions 3.2 and 3.4), for a diagram `𝒟` given by column heights `c` with no empty column, as
+`IsFerrersDiagram` requires: some Ferrers diagram `𝒟'` that differs from `𝒟` in one cell has
+`𝒟' →_d 𝒟`. By Definition 3.2, for `𝒟'` smaller by a removable cell this means
+`ν_min(𝒟', d) = ν_min(𝒟, d)`, and for `𝒟'` larger by an addable cell it means that the bounds
+differ, which by Proposition 3.1 there is `ν_min(𝒟', d) = ν_min(𝒟, d) + 1`. The three cases: the
+bottom cell of column `j` is removed; a cell is added below column `j`; a column of height `1` is
+added on the right. `Antitone` says that the neighbour `𝒟'` is again a Ferrers diagram. The
+neighbour may have one more row than `𝒟` (a cell added below column `0`) or one more column: the
+source allows `𝒟'` of any order. A cell removed from a last column of height `1` leaves a zero
+height, which no cut counts. The cuts in `esBound` are the source's as its remark and example
+give them (the cells left after deleting the first `j` columns and the first `d - 1 - j` rows),
+not as its displayed formula does, whose terms are `c_i - d + j` where `esCut` has
+`c_i - d + j + 1`. -/
+def IsReducible {n : ℕ} (c : Fin n → ℕ) (d : ℕ) : Prop :=
+  (∃ j : Fin n, 0 < c j ∧ Antitone (Function.update c j (c j - 1)) ∧
+      esBound (Function.update c j (c j - 1)) d = esBound c d) ∨
+  (∃ j : Fin n, Antitone (Function.update c j (c j + 1)) ∧
+      esBound (Function.update c j (c j + 1)) d = esBound c d + 1) ∨
+  (Antitone (Fin.snoc c 1 : Fin (n + 1) → ℕ) ∧
+      esBound (Fin.snoc c 1 : Fin (n + 1) → ℕ) d = esBound c d + 1)
+
 end CounterexampleEtzion
