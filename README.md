@@ -26,6 +26,14 @@ The paper shows that this fails over the binary field. Take the Ferrers diagram 
 So the largest dimension is `11`, below the bound, and the conjecture is false (the Corollary in
 Section 6).
 
+The paper then propagates the counterexample (Section 7). The *row cone* of a diagram with bound
+`b > 0` at distance `d` adds one row on top and `b` one-dot columns; it keeps the bound and the
+largest dimension when the distance goes up by one (Proposition 9). Starting from `E` this gives
+an infinite family `𝓔_t` with bound `12` and binary optimum `11` at distance `t + 3`, and the same
+for the transposed diagrams (Corollary 10, with Remark 7 at `t = 0`); so for every distance
+`d ≥ 3` some Ferrers diagram misses the bound over the binary field (Corollary 11). The smaller
+diagrams `(3, 3, 1, 1)` and `(4, 4, 4, 1, 1)` attain their bounds `2` and `6` (Remark 8).
+
 ## What the Lean statement says
 
 The trusted statement is [`Challenge.lean`](Challenge.lean), written with Mathlib's own notions
@@ -39,9 +47,17 @@ Section 2 (rows and columns indexed from `0`):
 - `esBound c d`: the minimum over `0 ≤ j < d` of the cuts `∑ i ≥ j, max(0, c i − d + j + 1)`;
 - `EtzionSilbersteinConjecture`: for every finite field, every Ferrers diagram and every `d ≥ 1`, some
   subspace supported on the diagram with minimum rank at least `d` has dimension equal to the bound;
-- `diagramE := ![5, 5, 5, 5, 1, 1]`.
+- `diagramE := ![5, 5, 5, 5, 1, 1]`;
+- `rowCone c b`: the column heights `(c₁ + 1, …, cₙ + 1, 1, …, 1)` with `b` trailing ones;
+- `codeDimensions F m c d`: the set of dimensions of linear codes of `m × n` matrices over `F`
+  supported on `c` with minimum rank at least `d`, so that the paper's optimum `κ_F(𝒟, d)` is the
+  number `a` with `IsGreatest (codeDimensions F m c d) a`;
+- `diagramFamily t`: the diagram `𝓔_t`, in closed form (four columns of height `t + 5`, two of
+  height `t + 1`, then twelve columns of each height `t, t − 1, …, 1`);
+- `conjugateDiagram m c`: the transposed diagram;
+- `diagramE4 := ![3, 3, 1, 1]` and `diagramE5 := ![4, 4, 4, 1, 1]`.
 
-It states two theorems:
+Version 1 states two theorems:
 
 ```lean
 theorem main_result :
@@ -56,7 +72,19 @@ theorem main_result :
 theorem etzionSilberstein_false : ¬ EtzionSilbersteinConjecture
 ```
 
-Both are proved in [`Solution.lean`](Solution.lean) with no `sorry` and no axioms beyond `propext`,
+Version 2 adds seven:
+
+| Theorem | Paper |
+|---|---|
+| `finrank_le_esBound`: over any field, for any column heights and `d ≥ 1`, every code has dimension at most `esBound c d` | the Etzion–Silberstein bound (Section 2) |
+| `rowCone_esBound`: with `b = esBound c d > 0` and `d ≥ 1`, `esBound (rowCone c b) (d + 1) = b` | Proposition 9, the bound |
+| `rowCone_isGreatest_iff`: under the same hypotheses, over any field, the optimum of the row cone at `d + 1` is `a` if and only if the optimum of `c` at `d` is `a` | Proposition 9, the optimum |
+| `diagramFamily_result t`: `𝓔_t` is a Ferrers diagram, with bound `12` and binary optimum `11` at distance `t + 3` | Corollary 10 |
+| `conjugate_diagramFamily_result t`: the same for the transpose of `𝓔_t` | Corollary 10; Remark 7 at `t = 0` |
+| `esBound_not_attained_every_distance d`: for every `d ≥ 3`, some Ferrers diagram has every binary code below the bound | Corollary 11, first sentence |
+| `smaller_diagrams_attain`: `(3, 3, 1, 1)` and `(4, 4, 4, 1, 1)` have bounds `2` and `6` at distance `3`, and binary optima `2` and `6` | Remark 8 |
+
+All nine are proved in [`Solution.lean`](Solution.lean) with no `sorry` and no axioms beyond `propext`,
 `Classical.choice` and `Quot.sound`. The differences between the Lean statement and the paper's
 wording (conventions, and the extra conditions on the conjecture, which only make its negation
 stronger) are listed in [`formalization.yaml`](formalization.yaml) under `fidelity.divergences`.
@@ -84,6 +112,13 @@ external solver and no extra axioms.
 | `Lemmas/Core.lean` | No code in normal form exists |
 | `Lemmas/Checkers.lean`, `Lemmas/CheckersSpec.lean`, `Lemmas/Bits.lean` | The executable checkers on bitmask encodings, and the lemmas linking each to its Mathlib meaning |
 | `Lemmas/Cert/*.lean` | Certificates (generated), each verified by a `decide +kernel` theorem; tamper tests are theorems too |
+| `Lemmas/Base.lean` | The optimum of `E` at distance `3` as `IsGreatest (codeDimensions …) 11` |
+| `Lemmas/RankFacts.lean` | Rank bounds for matrices with few nonzero rows or columns, deleting the top row, and the block-rank lemma for the row-cone lift |
+| `Lemmas/ESBound.lean` | The Etzion–Silberstein bound: restricting a code to the positions of one cut is injective |
+| `Lemmas/RowCone.lean` | Proposition 9: the cuts of the row cone, and the bijection of code dimensions (delete the top row one way, lift by an injective map into `F^b` the other) |
+| `Lemmas/Family.lean` | Corollary 10 by induction on `t`: `𝓔_(t+1)` is the row cone of `𝓔_t` with `b = 12`, up to a cast of the column index |
+| `Lemmas/Conjugate.lean` | Transposition: the bound and the code dimensions of a Ferrers diagram equal those of its transpose |
+| `Lemmas/Small.lean` | Remark 8: explicit codes for `(3, 3, 1, 1)` and `(4, 4, 4, 1, 1)`, each nonzero member with a nonzero `3 × 3` minor |
 
 The paper's rank-two filter is replaced by an equivalent test on functionals, and the 70 surviving
 kernels are reduced to 4 orbit representatives under the 900 left–right automorphisms of the
@@ -95,6 +130,17 @@ three class representatives and the eleven generators printed in the paper:
 ```bash
 python3 tools/gen_certs.py CounterexampleEtzion/Lemmas/Cert          # regenerate
 python3 tools/gen_certs.py --check CounterexampleEtzion/Lemmas/Cert  # compare with the committed files
+```
+
+The data of `Lemmas/Small.lean` comes from [`tools/gen_small_codes.py`](tools/gen_small_codes.py):
+the two matrices printed in Remark 8, and the `(4, 4, 4, 1, 1)` code from the paper's verification
+package (`anc/e5_dim6_certificate.json` in the arXiv source). Lean re-checks the supports and a
+nonzero minor for every nonzero codeword by `decide`. The script reads that file from `.arxiv/`,
+which is not committed, so fetch the arXiv source first:
+
+```bash
+python3 scripts/fetch-arxiv.py 2608.08478v2  # fetch the arXiv source into .arxiv/
+python3 tools/gen_small_codes.py --check     # compare with Lemmas/Small.lean
 ```
 
 [`tools/upper-bound-spike/`](tools/upper-bound-spike/README.md) keeps the generators of the earlier
@@ -113,7 +159,7 @@ lake build                         # builds and kernel-checks everything
 ./scripts/kernels-local.sh         # replays the proof through the external kernels NanoDa and con-ron
 ```
 
-`lake build` reports `sorry` only for the two deliberate placeholders in `Challenge.lean`, which states
+`lake build` reports `sorry` only for the nine deliberate placeholders in `Challenge.lean`, which states
 the theorems without proving them. CI runs the same build, the statement comparison and an external
 kernel replay on every push to `main`.
 
@@ -122,9 +168,10 @@ uses the submission form at https://submit.palomar-registry.org/.
 
 ## Not formalized
 
-The paper's row-cone propagation identity (Section 7), the infinite families of counterexamples at every
-distance `d ≥ 3`, the remarks on the transposed diagram and on minimality, and the consequence for the
-puncturing–inclusion MRD conjecture.
+The second sentence of Corollary 11 (the choice of an irreducible pair) and the consequence for the
+puncturing–inclusion MRD conjecture, which rest on work of H. Beeloo-Sauerbier Couvée and A. Neri
+([arXiv:2604.27868](https://arxiv.org/abs/2604.27868)); the explicit rank distributions quoted in
+the paper; and minimality claims beyond Remark 8's two smaller diagrams.
 
 ## Credits
 
