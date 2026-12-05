@@ -5,8 +5,9 @@ A Lean 4 / Mathlib formalization of
 > Jitendra Prajapati, *A counterexample to the Etzion–Silberstein conjecture*,
 > [arXiv:2608.08478v2](https://arxiv.org/abs/2608.08478v2).
 
-- Palomar Registry: [PALOMAR-2026-12-03-000107 v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000107)
+- Palomar Registry: [PALOMAR-2026-12-03-000107 v2](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000107)
 - Zenodo archive: [10.5281/zenodo.24797214](https://doi.org/10.5281/zenodo.24797214) (all versions);
+  version 2.0.0 is [10.5281/zenodo.24855678](https://doi.org/10.5281/zenodo.24855678),
   version 1.0.0 is [10.5281/zenodo.24797215](https://doi.org/10.5281/zenodo.24797215)
 
 ## What the paper proves
