@@ -52,8 +52,8 @@ sources:
     id: "doi:10.1109/TIT.2009.2021376"
     type: "article"
     location: "https://doi.org/10.1109/TIT.2009.2021376"
-    relationship: "background"
-    note: "States the bound (Theorem 1) and the conjecture formalized in Challenge.lean; the bound is proved in Lean as finrank_le_esBound."
+    relationship: "adapts"
+    note: "States the bound (Theorem 1) and the conjecture formalized in Challenge.lean. Proved here: the bound, in a more general form than the article's (finrank_le_esBound: over any field, for any column heights and every d >= 1). The conjecture is stated here and disproved (etzionSilberstein_false); its negation is the result of arXiv:2608.08478v2, not of this article. The rest of the article is not formalized."
     license: "unknown"
     author_endorsement: "n/a"
   - title: "Irreducible Ferrers diagrams in the Etzion-Silberstein conjecture"
@@ -63,8 +63,8 @@ sources:
     id: "arXiv:2604.27868v1"
     type: "article"
     location: "https://arxiv.org/abs/2604.27868v1"
-    relationship: "background"
-    note: "Source of the notion of a reducible pair (Definitions 3.2 and 3.4) and of the puncturing-inclusion MRD conjecture (Conjecture 7.4), which the paper's Corollary 11 and Section 6 rely on; Challenge.lean restates the first as IsReducible and the instance n = 5, d = 3 of the second. Proved here as lemmas: Proposition 3.1, over any field, and the direction of Theorem 7.5 that the paper's Section 6 needs (from a pair as in the conjecture to a code on the diagram). Its Section 6 defines the families E_n and F_n, and its Theorem 6.1 classifies the irreducible pairs at d = 3; of that classification, the irreducibility of (E_n, 3) for every n >= 4 and of (F_6, 3) is proved here, directly from the definition and not by the source's argument. Not formalized: Propositions 3.10 and 3.12, Corollary 3.13, Theorem 6.1 as a classification, Theorem 6.6 and the other direction of Theorem 7.5. This paper as a whole is not formalized."
+    relationship: "independently-proves"
+    note: "Source of the notion of a reducible pair (Definitions 3.2 and 3.4) and of the puncturing-inclusion MRD conjecture (Conjecture 7.4), which the paper's Corollary 11 and Section 6 rely on; Challenge.lean restates the first as IsReducible and the instance n = 5, d = 3 of the second. Proved here as lemmas: Proposition 3.1, over any field, and the direction of Theorem 7.5 that the paper's Section 6 needs (from a pair as in the conjecture to a code on the diagram). Its Section 6 defines the families E_n and F_n, and its Theorem 6.1 classifies the irreducible pairs at d = 3; of that classification, the irreducibility of (E_n, 3) for every n >= 4 and of (F_6, 3) is proved here, directly from the definition and not by the source's argument. Not formalized: Propositions 3.10 and 3.12, Corollary 3.13, Theorem 6.1 as a classification, Theorem 6.6 and the other direction of Theorem 7.5. The rest of this paper is not formalized."
     license: "unknown"
     author_endorsement: "n/a"
   - title: "Maximal Ferrers diagram codes: constructions and genericity considerations"
@@ -362,7 +362,9 @@ fidelity:
 review:
   status: "self-assessed; independent statement audits passed for version 1 (same model family) and for version 2 (a different model of the same family in every round; and a different family in every round, for the rank distributions on a second run after a first FAIL on metadata only)"
   reviewers:
-    - "none"
+    - "Claude Fable 5.2 (automated statement audit)"
+    - "Claude Opus 5.5 (automated statement audit)"
+    - "gpt-6.2-sol (automated statement audit)"
   notes: >-
     Version 1 statement audit, 2026-11-30: PASS with no blocking issues; auditor Fable 5.2
     (claude-fable-5-2) in a fresh-context, read-only Claude Code subagent; drafter Opus 5.5
