@@ -1,5 +1,82 @@
 # Changelog
 
+## 0.18.0 — 2026-12-04
+
+From one owner's evening with the step that saves the Palomar status link, and from the submission form as it now is.
+
+The step was `umask 077 && mkdir -p .palomar && cat > .palomar/token`. It went wrong three ways in one run. The command prints nothing while it waits, so the owner took it for stuck. Its path is relative, and the owner's terminal was in the folder above the repository, so the file was made there and the monitor found no link without saying why. And before either, the link had been pasted into the conversation, because nothing visibly asked for it anywhere else.
+
+New:
+- **`python3 scripts/palomar-monitor.py --save-link` saves the link.** It asks for it in words, without showing it as it is pasted. It asks Palomar once whether the link is good, with the same read-only request the monitor makes. Then one line says how it went: `Saved correctly:` with the repository, the commit and the status that Palomar reports for the link; `NOT saved:` with the reason, in which case nothing is kept and a link saved earlier is as it was; or `Saved, but not checked:` when Palomar could not be reached. It finds the repository from the script's own place, so it works from any folder. It writes `.palomar/token` readable by the owner only, refuses where Git would not ignore that file, and never prints the link.
+- **How the link is kept.** The file is made anew and is the owner's alone from its first byte, in a folder that is the owner's alone; an earlier file that others could read never holds it, and an earlier link stays whole until the new one is in place. Nothing is written through a symbolic link. In a Git repository the link is written only where Git says it ignores the file. What is kept is plain ASCII: a paste cut short by the terminal, or one with control characters in it, is refused before Palomar is asked.
+- **A request that carries the link follows no redirect.** This holds for every request the monitor makes with it, not only for `--save-link`. The standard library would send the same `Authorization` header on to wherever a redirect points; the monitor now reports the redirect as an HTTP error.
+- **An answer from Palomar that breaks off is reported in one line.** Every request the monitor makes now ends with `error:` and exit 1 when the connection drops in the middle of an answer or the answer is not HTTP, where it used to end in a traceback. The monitor does not try again by itself; run it again.
+- **The submission card gives that one command with the repository's full path filled in,** and says what the owner will see (`docs/PROTOCOL.md`, Stage 5, Reminders). Every command handed to the owner uses full paths, on the card and in every other stage.
+- **When the monitor finds no link it says why,** from names and sizes only: an empty `.palomar/token`, or one in the folder above the repository. It then gives the command that saves the link, with its full path. The protocol tells an agent with an earlier script how to find out the same with `ls -l`.
+- **A new version of a registered entry: the form finds the entry itself.** As seen on 2026-12-04, it shows a panel headed "Registration target" that names the entry and says the submission will create a new version with the same identifier. The card's row is now for that panel: the ID it should name, and that the owner stops if it is missing or names another entry. The earlier text had the owner enter the ID by hand.
+
+Unchanged:
+- How the link is treated. It is in no command and no shell history, the agent never asks for it, repeats it or opens the file, and the script makes no request that registers or withdraws.
+- The line for a link pasted into the conversation.
+- The workflows of a repository made from the template.
+
+This changes Stage 5, so `./scripts/update-guidance.sh` stops for the owner (exit 3) before applying it. The update brings the guidance only. A repository made from an earlier version has no `--save-link`: the card there gives one shell line in its place, which Stage 5 spells out. It asks in the same words, checks the form of what was pasted, and does not ask Palomar.
+
+## 0.17.0 — 2026-12-04
+
+From a question no repository could answer: for a paper with a registered formalization, which of its results are proved and which are left. The results table (`alignment.statements` in `formalization.yaml`) listed what was formalized. In the registry's entries as read on 2026-12-04, every row of every table had the status "proved", and what a formalization left out was said only in the prose of `status.scope`.
+
+New:
+- **The results table has one row for each result of the paper, formalized or not** (`docs/PROTOCOL.md`, Stage 2, step 3). It is written from the pinned source, before any proof. A row is due for each numbered theorem, proposition and corollary, each lemma the paper presents as a result, and each substantive claim made in prose. None is due for a lemma that is only a step of a proof, a definition, cited background, a conjecture, or a search's statistics.
+- **A row's status starts with one of five words:** `proved`, `partial`, `adapted`, `conditional`, `not formalized`. The step says what each means and what its note must say. A result that is not formalized has `lean: "none"` and `module: "none"`, and the reason in its note. `conditional` is for a theorem proved under a hypothesis that assumes a cited result (Hard Repository Invariant 8).
+- **`source` names the paper before the label,** as in "arXiv:2601.12345v2, Theorem 1.2", so that another paper's Theorem 1 is not read as this one's.
+- **A table says when it is whole:** `inventory: "all-results"` under `alignment`. Without that line a reader takes the table as a list of what was formalized and nothing more, which is what every earlier table is.
+- **The Statement Audit reads the table** (`.claude/agents/statement-auditor.md`, item 7): each row's status against the statement it names, and, where the table says it is whole, the source for results with no row. A `not formalized` row is never a fault by itself.
+- **Stage 4 reconciles the table before the checks:** every compared theorem is named in a row, a result that was planned and not reached becomes `partial` or `not formalized` and is never deleted, and `status.scope` says the same as the table.
+- `scripts/check-alignment.py` reads the table and `comparator.json` and reports where the table departs from this: a status outside the five words, a row that contradicts its own status, a placeholder left in a row, a compared theorem with no row, a source that names no paper, an `inventory` value no reader knows. It warns and never fails, and it is not part of CI. It is run once before the audit and again at Stage 4. It does not read the paper.
+
+Unchanged:
+- The shipped `formalization.yaml` and `scripts/validate-formalization.rb` are vendored and are not edited. The upstream schema leaves `alignment` free-form, and the validator accepts the `inventory` line and a row whose `lean` is "none".
+- A repository whose table was written before this release keeps it: finished work is not reopened. A later version of its entry may make the whole list.
+- An original proof has no paper whose results could be listed: its table lists what is proved, with no `inventory` line.
+- Gate 1, Stage 5 and Stage 6.
+
+This changes the statement auditor's instructions, so `./scripts/update-guidance.sh` stops for the owner (exit 3) before applying it. The update brings the guidance only: a repository made from an earlier version has no `scripts/check-alignment.py`, and makes Stage 4's reconciliation by hand.
+
+## 0.16.0 — 2026-12-04
+
+New:
+- **An agent that can operate a browser may offer to fill the two forms of Stage 6, step 3:** the edit of the Zenodo record and the ORCID entry. Until now both said "make it yourself only if the owner asks", so an owner had to know that they could ask. The offer is made once, for the two forms together, and a form the owner declines or passes over is not offered again. It is made only where the owner can use the same browser page themself, since they sign in there.
+- **The conditions are stated once, at the top of Stage 6** (Steps in the owner's browser). The owner signs in: the agent never types a password or a code, passes a CAPTCHA, or approves a request for access. The agent fills the form from the files and from this stage's values, stops before the button that saves, reads back what is entered, and presses the button only on the owner's yes to that question. It reads the public page afterwards and reports what that shows. If the form fails, or the owner says no to saving, it hands the step back, leaves the form as it stands and tries no other route.
+- **What a session in someone's account needs besides:** a page that is signed in already is checked to be the owner's account before anything is typed; the forms are filled one at a time, and the yes to saving is for that form, in this conversation; where a form keeps drafts, the yes is about the button that makes the change public; nothing from a signed-in page is kept, in the repository or in a report.
+- **A guardrail in `AGENTS.md`** says the same in a few sentences.
+- The heading of Stage 6 no longer says "Manual": it is "Zenodo Release & ORCID Entry". Other text refers to the stage by its number.
+
+Unchanged:
+- A harness with no browser tool makes no offer; both steps are the owner's, as before.
+- Step 1, switching Zenodo on, is the owner's alone: it can ask them to give Zenodo access to their GitHub account.
+- Submitting and registering at Palomar, sending the note to the paper's authors, and sending a debrief are never the agent's, with any tool.
+
+No script changes. This changes Stage 6 and the submission guardrails, so `./scripts/update-guidance.sh` stops for the owner (exit 3) before applying it.
+
+## 0.15.1 — 2026-12-04
+
+From the first time a registered entry was taken to a second version: its repository had a registry title and a different archive title, each as its owner wanted it, and the submission card's rule would have stopped for that.
+
+Fixed:
+- **Gate 1 settles two titles, not one.** The registry title is `project.name` in `formalization.yaml` and names the result. The archive title is `title` in `CITATION.cff` and `.zenodo.json` and names the formalization as a work. They may be the same. Until now Gate 1 asked for one title for all three files, Stage 6 told the agent to copy a title the owner changed in the archive's record into two of them, and the Stage 5 card of the next version then stopped because the three no longer agreed. Each rule was reasonable alone; together they made an owner's own choice a fault.
+- **The submission card shows both titles** and stops only when a title is not the one the owner settled for it, when `CITATION.cff` and `.zenodo.json` disagree on the archive title or on the ORCID, or when the three files disagree on the author's name. A registry title that differs from the archive title is never a reason to stop.
+- **The two settled titles are written on `.swarm/BOARD.md`** at Gate 1, and again if the owner changes one later, so that a session that reaches Stage 5 without the conversation can still tell what was settled. Where there is no such record, the card does not stop over the titles and does not guess: if they differ it says so in one line and adds no question. Its other three checks, of the archive title between its two files, of the author's name and of the ORCID, apply as before.
+
+Clarified:
+- Gate 1 of a later version of a registered entry shows the two titles as they stand, the registered one and the one `.zenodo.json` now has, and proposes a change to either only for a stated reason.
+- Stage 2 says which file holds which title, and that `scripts/validate-zenodo.py` compares the archive title between its two files and nothing else.
+- Stage 6: a title the owner gave the archive's record by hand is the archive title from then on, and is written on the board with its date.
+
+No script changes. A repository whose two titles already differ needs no edit and no new Gate 1: its next submission card shows both and says in one line that they differ.
+
+This changes Stage 5 and Stage 6, so `./scripts/update-guidance.sh` stops for the owner (exit 3) before applying it.
+
 ## 0.15.0 — 2026-12-03
 
 Lessons from the first run of the whole template by an agent that had never seen it, in a second harness, with the owner's account of the same run beside the agent's; and from the first use of this release's Stage 6, as a draft, in a repository made from 0.14.1.
